@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CASHBATTLE · Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0d10;--panel:#12171c;--panel2:#171e25;--line:#232c35;--gold:#e8b44a;--green:#4ade80;--red:#e14545;--text:#e8edf2;--muted:#8a97a3}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;padding:20px;max-width:1200px;margin:0 auto}
+  h1{font-family:'Barlow Condensed';font-weight:800;font-size:38px;letter-spacing:.02em;text-transform:uppercase}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--muted);font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin-bottom:18px}
+  .gate{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;max-width:400px;margin-top:40px}
+  input,button{font-family:'Rajdhani';font-weight:600}
+  input{width:100%;background:#0d1114;border:1px solid var(--line);border-radius:8px;color:var(--text);
+    font-size:16px;padding:12px 14px;outline:none;margin-bottom:12px}
+  input:focus{border-color:var(--gold)}
+  button{cursor:pointer;border:none;border-radius:8px;background:linear-gradient(180deg,#f2c561,#d9a23a);color:#0a0d10;
+    font-weight:700;font-size:15px;letter-spacing:.08em;padding:11px 22px;text-transform:uppercase}
+  button.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+  button.red{background:#8f2028;color:#fff}
+  button.sm{padding:7px 14px;font-size:13px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:22px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:10px;padding:15px 17px}
+  .card .k{font-size:10px;letter-spacing:.16em;color:var(--muted);font-weight:700;text-transform:uppercase}
+  .card .v{font-family:'Barlow Condensed';font-weight:800;font-size:29px;margin-top:3px}
+  .card.gold .v{color:var(--gold)} .card.green .v{color:var(--green)} .card.red .v{color:var(--red)}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:9px 18px;
+    font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+  .tab.on{color:var(--gold);border-color:var(--gold);background:rgba(232,180,74,.08)}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th{background:rgba(255,255,255,.03);font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;
+    text-align:left;padding:10px 12px;font-weight:700}
+  td{padding:10px 12px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+  .pill{font-size:10px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;border-radius:5px;padding:3px 9px}
+  .pill.pend{background:rgba(232,180,74,.15);color:var(--gold)}
+  .pill.ok{background:rgba(74,222,128,.15);color:var(--green)}
+  .pill.no{background:rgba(225,69,69,.15);color:var(--red)}
+  .datos{font-size:12px;color:var(--muted);max-width:280px;line-height:1.5}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+  .err{color:var(--red);font-size:13px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate">
+  <h1>CASH<span>BATTLE</span></h1>
+  <div class="sub">Panel de administración</div>
+  <div class="err" id="err" style="display:none">Clave incorrecta</div>
+  <input id="key" type="password" placeholder="Clave de administrador">
+  <button onclick="entrar()" style="width:100%">Entrar</button>
+</div>
+
+<div id="app" style="display:none">
+  <div class="bar">
+    <div>
+      <h1>CASH<span>BATTLE</span></h1>
+      <div class="sub">Panel de administración · <span id="hora"></span></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="ghost sm" onclick="cargar()">↻ Actualizar</button>
+      <button class="sm" onclick="exportar()">⤓ Exportar CSV</button>
+    </div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="tabs">
+    <div class="tab on" data-t="lote">💸 Pagos del día</div>
+    <div class="tab" data-t="retiros">Retiros</div>
+    <div class="tab" data-t="depositos">Depósitos</div>
+    <div class="tab" data-t="jugadores">Jugadores</div>
+    <div class="tab" data-t="movimientos">Libro contable</div>
+  </div>
+  <div id="tabla"></div>
+</div>
+
+<script>
+let KEY='', tab='lote';
+const $=id=>document.getElementById(id);
+const money=n=>'RD$'+Math.round(n||0).toLocaleString('es-DO');
+const api=(p,o={})=>fetch(p,{...o,headers:{'Content-Type':'application/json','x-admin-key':KEY}}).then(r=>{
+  if(!r.ok) throw new Error('error'); return r.json();});
+
+async function entrar(){
+  KEY=$('key').value.trim();
+  try{ await api('/api/admin/resumen'); $('gate').style.display='none'; $('app').style.display='block'; cargar();
+       setInterval(cargar,20000); }
+  catch{ $('err').style.display='block'; }
+}
+$('key').addEventListener('keydown',e=>{if(e.key==='Enter')entrar()});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); tab=t.dataset.t; cargarTabla();
+});
+
+async function cargar(){
+  const s=await api('/api/admin/resumen');
+  $('hora').textContent=new Date().toLocaleString('es-DO');
+  $('cards').innerHTML=[
+    ['Depositado total',money(s.depositado_total),'gold'],
+    ['Ganancia neta',money(s.ganancia_neta),'green'],
+    ['Saldos de jugadores',money(s.saldos_jugadores),''],
+    ['Dinero en juego ahora',money(s.dinero_en_juego),''],
+    ['Premios pagados',money(s.premios_pagados),''],
+    ['Retiros pagados',money(s.retiros_pagados),''],
+    ['Retiros pendientes',s.retiros_pendientes,s.retiros_pendientes>0?'red':''],
+    ['Aprobados por pagar',money(s.retiros_aprobados||0),(s.retiros_aprobados>0?'gold':'')],
+    ['Depósitos pendientes',s.depositos_pendientes,s.depositos_pendientes>0?'red':''],
+    ['Jugadores registrados',s.jugadores_total,''],
+    ['Activos (24h)',s.jugadores_activos,'green'],
+    ['Partidas (24h)',s.partidas_hoy,''],
+    ['Pote semanal',money(s.pote_semanal),'gold'],
+  ].map(c=>`<div class="card ${c[2]}"><div class="k">${c[0]}</div><div class="v">${c[1]}</div></div>`).join('');
+  cargarTabla();
+}
+
+async function cargarTabla(){
+  const t=$('tabla');
+  if(tab==='lote'){
+    const d=await api('/api/admin/lote');
+    if(!d.cantidad){
+      t.innerHTML='<div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:40px;text-align:center">'+
+        '<div style="font-size:40px">✓</div>'+
+        '<div style="font-family:Barlow Condensed;font-weight:800;font-size:26px;margin-top:10px">Nada pendiente</div>'+
+        '<div style="color:var(--muted);margin-top:6px">No hay pagos aprobados esperando. Vuelve más tarde.</div></div>';
+      return;
+    }
+    t.innerHTML=
+      '<div style="background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--gold);'+
+      'border-radius:10px;padding:20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">'+
+        '<div><div class="k" style="font-size:10px;letter-spacing:.16em;color:var(--muted);font-weight:700;text-transform:uppercase">Pagos aprobados por el sistema</div>'+
+        '<div style="font-family:Barlow Condensed;font-weight:800;font-size:38px;color:var(--gold);line-height:1.1">'+money(d.total)+'</div>'+
+        '<div style="color:var(--muted);font-size:13px">'+d.cantidad+' jugador(es) · listos para pagar</div></div>'+
+        '<div style="display:flex;gap:9px;flex-wrap:wrap">'+
+          '<button onclick="bajarLote()">⤓ Bajar archivo</button>'+
+          '<button class="ghost" onclick="lotePagado()">✓ Marcar todo pagado</button>'+
+        '</div>'+
+      '</div>'+
+      tabla(['Código','Jugador','Monto','Método','Datos de pago'],
+        d.pagos.map(x=>{
+          let dd=''; try{ dd=Object.entries(JSON.parse(x.datos)).map(([k,v])=>'<b>'+k+':</b> '+v).join('<br>'); }catch{ dd=x.datos; }
+          return '<tr><td>CB-'+x.id+'</td><td>'+x.usuario+'</td>'+
+          '<td style="color:var(--gold);font-weight:700">'+money(x.monto)+'</td>'+
+          '<td>'+x.metodo+'</td><td class="datos">'+dd+'</td></tr>';
+        }).join(''));
+    return;
+  }
+  if(tab==='retiros'){
+    const r=await api('/api/admin/retiros');
+    t.innerHTML=tabla(['#','Jugador','Monto','Método','Datos de pago','Depositó','Estado','Acción'],
+      r.map(x=>{
+        let d=''; try{ d=Object.entries(JSON.parse(x.datos)).map(([k,v])=>`<b>${k}:</b> ${v}`).join('<br>'); }catch{ d=x.datos; }
+        return `<tr><td>CB-${x.id}</td><td>${x.usuario}<br><span class="datos">${x.email}</span></td>
+        <td style="color:var(--gold);font-weight:700">${money(x.monto)}</td><td>${x.metodo}</td>
+        <td class="datos">${d}</td><td>${money(x.depositado_total)}<br><span class="datos">${x.partidas} partidas</span></td>
+        <td><span class="pill ${x.estado==='pendiente'?'pend':x.estado==='pagado'?'ok':'no'}">${x.estado}</span></td>
+        <td>${x.estado==='pendiente'
+          ? `<button class="sm" onclick="pagarRetiro(${x.id})">Pagado</button>
+             <button class="sm red" onclick="rechazarRetiro(${x.id})">Rechazar</button>`
+          : (x.comprobante||'—')}</td></tr>`;
+      }).join(''));
+  }
+  else if(tab==='depositos'){
+    const r=await api('/api/admin/depositos');
+    t.innerHTML=tabla(['#','Jugador','Monto','BC','Método','Referencia','Estado','Acción'],
+      r.map(x=>`<tr><td>${x.id}</td><td>${x.usuario}</td><td>${money(x.monto_rd)}</td>
+      <td style="color:var(--gold)">${x.bc_acreditado}</td><td>${x.metodo}</td>
+      <td class="datos">${x.referencia||'—'}</td>
+      <td><span class="pill ${x.estado==='pendiente'?'pend':x.estado==='acreditado'?'ok':'no'}">${x.estado}</span></td>
+      <td>${x.estado==='pendiente'
+        ? `<button class="sm" onclick="acreditar(${x.id})">Acreditar</button>
+           <button class="sm red" onclick="rechazarDep(${x.id})">Rechazar</button>` : '—'}</td></tr>`).join(''));
+  }
+  else if(tab==='jugadores'){
+    const r=await api('/api/admin/jugadores');
+    t.innerHTML=tabla(['#','Jugador','Correo','Saldo','Depositado','Jugado','Partidas','Victorias','Acción'],
+      r.map(x=>`<tr><td>${x.id}</td><td>${x.usuario}</td><td class="datos">${x.email}</td>
+      <td style="color:var(--gold)">${money(x.saldo)}</td><td>${money(x.depositado_total)}</td>
+      <td>${money(x.jugado_total)}</td><td>${x.partidas}</td><td>${x.victorias}</td>
+      <td><button class="sm ${x.bloqueado?'':'red'}" onclick="bloquear(${x.id},${x.bloqueado?0:1})">
+        ${x.bloqueado?'Desbloquear':'Bloquear'}</button></td></tr>`).join(''));
+  }
+  else {
+    const r=await api('/api/admin/movimientos');
+    t.innerHTML=tabla(['#','Fecha','Jugador','Tipo','Monto','Saldo después','Nota'],
+      r.map(x=>`<tr><td>${x.id}</td><td class="datos">${new Date(x.fecha).toLocaleString('es-DO')}</td>
+      <td>${x.usuario}</td><td><span class="pill ${x.monto>=0?'ok':'no'}">${x.tipo}</span></td>
+      <td style="color:${x.monto>=0?'var(--green)':'var(--red)'}">${x.monto>=0?'+':''}${Math.round(x.monto)}</td>
+      <td>${Math.round(x.saldo_despues)}</td><td class="datos">${x.nota||'—'}</td></tr>`).join(''));
+  }
+}
+const tabla=(h,b)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b||'<tr><td colspan="9" style="color:var(--muted)">Sin registros</td></tr>'}</tbody></table>`;
+
+async function pagarRetiro(id){
+  const c=prompt('Referencia del pago (número de transferencia, código Caribe Express, etc):');
+  if(c===null) return;
+  await api('/api/admin/retiro/'+id,{method:'POST',body:JSON.stringify({estado:'pagado',comprobante:c})});
+  cargar();
+}
+async function rechazarRetiro(id){
+  const c=prompt('Motivo del rechazo (el saldo se devuelve al jugador):');
+  if(c===null) return;
+  await api('/api/admin/retiro/'+id,{method:'POST',body:JSON.stringify({estado:'rechazado',comprobante:c})});
+  cargar();
+}
+async function acreditar(id){
+  if(!confirm('¿Confirmas que recibiste este pago? Se acredita el saldo al jugador.')) return;
+  await api('/api/admin/deposito/'+id,{method:'POST',body:JSON.stringify({estado:'acreditado'})});
+  cargar();
+}
+async function rechazarDep(id){
+  await api('/api/admin/deposito/'+id,{method:'POST',body:JSON.stringify({estado:'rechazado'})});
+  cargar();
+}
+async function bloquear(id,v){
+  await api('/api/admin/jugador/'+id+'/bloquear',{method:'POST',body:JSON.stringify({bloquear:v})});
+  cargar();
+}
+function exportar(){ window.location='/api/admin/exportar?key='+encodeURIComponent(KEY); }
+function bajarLote(){ window.location='/api/admin/lote/csv?key='+encodeURIComponent(KEY); }
+async function lotePagado(){
+  const ref=prompt('Referencia del lote (ej: transferencia masiva del 13/08):');
+  if(ref===null) return;
+  if(!confirm('¿Confirmas que YA enviaste todos estos pagos? Se marcarán como pagados.')) return;
+  const r=await api('/api/admin/lote/pagado',{method:'POST',body:JSON.stringify({referencia:ref})});
+  alert('Listo: '+r.pagados+' pagos marcados.');
+  cargar();
+}
+</script>
+</body>
+</html>

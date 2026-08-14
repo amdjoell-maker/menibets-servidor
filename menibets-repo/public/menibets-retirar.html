@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07100b">
+<title>MENIBETS · Retirar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#07100b;--panel:#0d1a12;--panel2:#12251a;--line:rgba(212,175,110,.15);--line2:rgba(212,175,110,.32);
+    --green:#3ddc84;--white:#f4f1e8;--muted:#8fa596;--gold:#d9b370;--gold-lt:#f0d9a8;--gold-dk:#8a6d3a;--red:#c9776f;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;min-height:100%;background:var(--bg);font-family:'Jost',sans-serif;color:var(--white);}
+  body{display:flex;flex-direction:column;align-items:center;padding:0 0 calc(30px + env(safe-area-inset-bottom));min-height:100vh;
+    background:radial-gradient(120% 65% at 50% -8%, rgba(217,179,112,.10) 0%, transparent 55%),
+      linear-gradient(180deg,#08130c 0%, #07100b 100%);}
+  button,a,input{font-family:'Jost';}
+  button,a{cursor:pointer;text-decoration:none;color:inherit;}
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.035) .6px, transparent .6px);background-size:3px 3px;}
+  .wrap{width:100%;max-width:520px;padding:0 16px;position:relative;z-index:1;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 0 8px;padding-left:52px;padding-left:52px;}
+  .back{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:14px;padding:10px 15px;font-size:13px;}
+  .bal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 15px;text-align:right;}
+  .bal .v{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;color:var(--gold);line-height:1;}
+  .bal .k{font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-top:2px;}
+  h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:38px;line-height:1;margin-top:12px;}
+  h1 span{font-style:italic;background:linear-gradient(170deg,#fbeccb,var(--gold-lt) 40%,var(--gold) 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .lead{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.7;}
+
+  .amount{margin-top:22px;text-align:center;padding:26px 18px;border-radius:22px;
+    background:linear-gradient(160deg,rgba(217,179,112,.10),transparent 60%),var(--panel);
+    border:1px solid var(--line2);}
+  .amount .k{font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+  .amount .v{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(46px,14vw,68px);line-height:1;
+    background:linear-gradient(170deg,#fbeccb,var(--gold-lt) 40%,var(--gold) 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-top:6px;}
+  .amount .s{font-size:11.5px;color:var(--muted);margin-top:8px;}
+
+  .checks{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;}
+  .ck{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;
+    border-bottom:1px solid rgba(212,175,110,.07);font-size:13.5px;}
+  .ck:last-child{border-bottom:none;}
+  .ck .st{font-size:12.5px;}
+  .ck .st.ok{color:var(--green);} .ck .st.no{color:var(--red);}
+
+  .label{font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin:24px 0 11px;}
+  .methods{display:flex;flex-direction:column;gap:9px;}
+  .m{display:flex;align-items:center;gap:13px;background:var(--panel);border:1.5px solid var(--line);
+    border-radius:18px;padding:15px 16px;text-align:left;width:100%;transition:.25s;}
+  .m.on{border-color:var(--gold);background:rgba(217,179,112,.09);}
+  .m .mi{width:38px;height:38px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;
+    justify-content:center;font-size:17px;flex-shrink:0;}
+  .m.on .mi{background:rgba(217,179,112,.16);}
+  .m .mt{flex:1;}
+  .m .mn{font-size:14.5px;font-weight:500;}
+  .m .ms{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .m .mc{color:var(--gold);font-size:16px;opacity:0;transition:.25s;}
+  .m.on .mc{opacity:1;}
+
+  .form{margin-top:16px;}
+  .fl{display:block;font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;
+    margin:14px 0 7px;}
+  .fi{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--white);
+    font-family:'Jost';font-size:15.5px;padding:14px 16px;outline:none;transition:border-color .25s;}
+  .fi:focus{border-color:var(--gold);}
+  .fi::placeholder{color:#3d4a3e;}
+
+  .go{width:100%;margin-top:20px;background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#07100b;
+    border:none;border-radius:16px;padding:17px;font-size:15px;font-weight:500;letter-spacing:.04em;
+    box-shadow:0 8px 26px rgba(217,179,112,.25);transition:transform .18s,filter .25s;}
+  .go:active{transform:scale(.98);} .go:disabled{opacity:.35;box-shadow:none;}
+  .ghost{width:100%;margin-top:10px;background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:14px;padding:13px;font-size:13px;}
+
+  .done{text-align:center;padding:40px 20px;}
+  .done .ic{width:70px;height:70px;margin:0 auto 16px;border-radius:50%;background:rgba(61,220,132,.12);
+    border:2px solid var(--green);color:var(--green);font-size:34px;line-height:66px;}
+  .done .t{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:32px;color:var(--green);}
+  .done .s{color:var(--white);font-size:16px;margin-top:8px;}
+  .done .n{color:var(--muted);font-size:12.5px;margin-top:14px;line-height:1.8;}
+  .done .n b{color:var(--gold);letter-spacing:.08em;}
+
+  .note{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;}
+  .note .nt{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:18px;}
+  .note p{color:var(--muted);font-size:12px;line-height:1.8;margin-top:7px;}
+  .note b{color:var(--white);}
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(90px);
+    background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:12px 22px;font-size:13px;
+    z-index:60;transition:transform .3s;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ================= MENÚ LATERAL ================= */
+  .burger{position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:48;
+    width:44px;height:44px;border-radius:50%;background:rgba(13,26,18,.9);border:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5px;
+    backdrop-filter:blur(8px);transition:transform .2s,border-color .25s;}
+  .burger span{display:block;width:17px;height:1.6px;background:var(--gold);border-radius:2px;transition:.3s;}
+  .burger:active{transform:scale(.93);}
+  .burger.on span:nth-child(1){transform:translateY(6.1px) rotate(45deg);}
+  .burger.on span:nth-child(2){opacity:0;}
+  .burger.on span:nth-child(3){transform:translateY(-6.1px) rotate(-45deg);}
+  .drawer-bg{position:fixed;inset:0;background:rgba(4,9,6,.75);backdrop-filter:blur(4px);z-index:49;
+    opacity:0;pointer-events:none;transition:opacity .3s;}
+  .drawer-bg.on{opacity:1;pointer-events:auto;}
+  .drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:50;overflow-y:auto;
+    background:linear-gradient(170deg,#12251a,#0a1610);border-right:1px solid var(--line2);
+    transform:translateX(-102%);transition:transform .38s cubic-bezier(.3,.9,.3,1);
+    padding:calc(16px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom));}
+  .drawer.on{transform:none;box-shadow:14px 0 50px rgba(0,0,0,.6);}
+  .dhead{display:flex;align-items:center;gap:12px;padding:4px 18px 16px;}
+  .dav{width:48px;height:48px;border-radius:50%;background:rgba(217,179,112,.12);border:1px solid var(--line2);
+    display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+  .dinfo{flex:1;min-width:0;}
+  .dn{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:20px;line-height:1.1;}
+  .dr{font-size:11.5px;color:var(--gold);margin-top:2px;}
+  .dx{background:none;border:none;color:var(--muted);font-size:16px;padding:6px;}
+  .dbal{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 14px 6px;
+    padding:14px 16px;border-radius:18px;background:rgba(217,179,112,.07);border:1px solid var(--line);}
+  .dbk{font-size:9.5px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;}
+  .dbv{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:26px;color:var(--gold);line-height:1;margin-top:3px;}
+  .dbtn{background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#07100b;border-radius:12px;
+    padding:10px 15px;font-size:12.5px;font-weight:500;white-space:nowrap;}
+  .dsec{font-size:9.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;padding:18px 20px 8px;}
+  .ditem{display:flex;align-items:center;gap:13px;width:calc(100% - 20px);margin:0 10px;padding:13px 12px;
+    border-radius:14px;background:transparent;border:none;color:var(--white);text-align:left;
+    font-size:14.5px;transition:background .22s;}
+  .ditem:active{background:rgba(217,179,112,.1);}
+  .ditem .di{width:26px;text-align:center;color:var(--gold);font-size:15px;flex-shrink:0;}
+  .ditem .dt{flex:1;display:flex;flex-direction:column;}
+  .ditem .dt i{font-style:normal;font-size:11px;color:var(--muted);margin-top:2px;}
+  .ditem .da{color:var(--muted);font-size:17px;}
+  .ditem.demo{background:rgba(61,220,132,.08);border:1px solid rgba(61,220,132,.3);}
+  .ditem.demo .di{color:var(--green);}
+  .dgames{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 14px;}
+  .dgames a{display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:13px;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:12.5px;transition:.22s;}
+  .dgames a span{font-size:15px;}
+  .dgames a:active{background:rgba(217,179,112,.12);border-color:var(--line2);}
+  .dfoot{margin-top:22px;padding:16px 20px 0;border-top:1px solid var(--line);text-align:center;
+    font-size:12px;color:var(--muted);}
+  .dfoot a{color:var(--gold);}
+  .dage{font-size:10px;letter-spacing:.14em;margin-top:8px;opacity:.7;}
+  .dout{margin-top:14px;width:100%;background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:12px;padding:11px;font-size:12.5px;}
+  @media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+</style>
+<script>/* ---- MODO PRUEBA: fichas de práctica, sin dinero real ---- */
+(function(){
+  const K={demo:'meni_demo',demobal:'meni_demobal'};
+  const g=(k,d)=>{ try{const v=localStorage.getItem(k); return v===null?d:v;}catch(e){return d;} };
+  const s=(k,v)=>{ try{localStorage.setItem(k,v);}catch(e){} };
+
+  // activar/desactivar por la URL
+  const q=location.search;
+  if(q.indexOf('demo=1')>=0){ s(K.demo,'1'); if(g(K.demobal,null)===null) s(K.demobal,'5000'); }
+  if(q.indexOf('demo=0')>=0){ s(K.demo,'0'); }
+  const enDemo = g(K.demo,'0')==='1';
+  if(!enDemo) return;
+
+  // el balance del juego pasa a ser el de práctica
+  const realGet=localStorage.getItem.bind(localStorage);
+  const realSet=localStorage.setItem.bind(localStorage);
+  localStorage.getItem=function(k){
+    if(k==='meni_bal') return realGet(K.demobal)||'5000';
+    if(k==='meni_user') return realGet('meni_user')||'Invitado';
+    return realGet(k);
+  };
+  localStorage.setItem=function(k,v){
+    if(k==='meni_bal') return realSet(K.demobal,v);
+    // en prueba no se tocan estadisticas ni dinero real
+    if(k==='meni_dep'||k==='meni_won'||k==='meni_bet'||k==='meni_stats'||k==='meni_xp') return;
+    return realSet(k,v);
+  };
+
+  // aviso permanente
+  document.addEventListener('DOMContentLoaded',()=>{
+    const b=document.createElement('div');
+    b.id='demobar';
+    b.innerHTML='<span class="dpt">Modo prueba</span>'+
+      '<span class="dps">Fichas de práctica · no es dinero real</span>'+
+      '<button id="demo-off">Salir</button>';
+    document.body.appendChild(b);
+    const st=document.createElement('style');
+    st.textContent='#demobar{position:fixed;left:0;right:0;bottom:0;z-index:47;display:flex;align-items:center;'+
+      'justify-content:center;gap:12px;padding:11px 14px calc(11px + env(safe-area-inset-bottom));'+
+      'background:linear-gradient(180deg,rgba(61,220,132,.14),rgba(7,16,11,.96));'+
+      'border-top:1px solid rgba(61,220,132,.4);backdrop-filter:blur(10px);font-family:Jost,sans-serif;}'+
+      '#demobar .dpt{color:#3ddc84;font-weight:500;font-size:13px;}'+
+      '#demobar .dps{color:#8fa596;font-size:11.5px;}'+
+      '#demobar button{background:transparent;border:1px solid rgba(212,175,110,.3);color:#d9b370;'+
+      'border-radius:10px;padding:7px 14px;font-size:11.5px;font-family:Jost;cursor:pointer;}'+
+      'body{padding-bottom:70px !important;}'+
+      '@media(max-width:380px){#demobar .dps{display:none}}';
+    document.head.appendChild(st);
+    document.getElementById('demo-off').onclick=()=>{
+      try{localStorage.setItem('meni_demo','0');}catch(e){}
+      location.href='index.html';
+    };
+  });
+})();
+</script>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="index.html">‹ Menibets</a>
+    <div class="bal"><div class="v" id="bal">$0</div><div class="k">Balance</div></div>
+  </div>
+
+  <div id="pantalla">
+    <h1>Retirar <span>fondos</span></h1>
+    <div class="lead">Se retira tu balance completo. El pago sale en un máximo de 24 horas.</div>
+
+    <div class="amount">
+      <div class="k">Vas a retirar</div>
+      <div class="v" id="a-monto">$0</div>
+      <div class="s">Tu balance completo</div>
+    </div>
+
+    <div class="checks" id="checks"></div>
+
+    <div id="resto">
+      <div class="label">¿Cómo quieres recibir tu dinero?</div>
+      <div class="methods" id="methods"></div>
+      <div class="form" id="form"></div>
+      <button class="go" id="go" disabled>Solicitar retiro</button>
+      <a class="ghost" href="index.html" style="display:block;text-align:center">Cancelar</a>
+    </div>
+
+    <div class="note">
+      <div class="nt">Cómo funciona</div>
+      <p>Al solicitar, tu balance queda reservado y pasa a nuestra cola de pagos. Verificamos y enviamos por el método que elijas en un <b>máximo de 24 horas</b>.</p>
+      <p>Necesitas haber <b>jugado al menos una partida</b> y tener un depósito registrado. Los datos de pago deben estar a <b>tu propio nombre</b>.</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('es-DO');
+const K={u:'meni_user',b:'meni_bal',dep:'meni_dep',st:'meni_stats'};
+function get(k,d){ try{const v=localStorage.getItem(k); return v===null?d:v;}catch(e){return d;} }
+function set(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
+const num=k=>parseFloat(get(k,'0'))||0;
+if(!get(K.u,'')){ location.href='index.html?crear=1'; return; }
+
+/* Cuando el servidor esté arriba: const API='https://menibets.fly.dev'; */
+const API='';
+
+let balance=num(K.b);
+const depositado=num(K.dep);
+let partidas=0;
+try{ const st=JSON.parse(get(K.st,'{}')); partidas=Object.values(st).reduce((a,s)=>a+(s.jugadas||0),0); }catch(e){}
+
+$('bal').textContent='$'+fmt(balance);
+$('a-monto').textContent='$'+fmt(balance);
+
+let toastT; function toast(m){const t=$('toast');t.innerHTML=m;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
+
+const MIN_DEP=50, MIN_PART=1;
+const okSaldo=balance>0, okDep=depositado>=MIN_DEP, okPart=partidas>=MIN_PART;
+const puede=okSaldo&&okDep&&okPart;
+
+$('checks').innerHTML=
+  '<div class="ck"><span>Balance disponible</span><span class="st '+(okSaldo?'ok':'no')+'">'+
+    (okSaldo?'$'+fmt(balance):'sin balance')+'</span></div>'+
+  '<div class="ck"><span>Depósito mínimo $'+MIN_DEP+'</span><span class="st '+(okDep?'ok':'no')+'">'+
+    (okDep?'✓ cumplido':'$'+fmt(depositado)+' / '+MIN_DEP)+'</span></div>'+
+  '<div class="ck"><span>Partidas jugadas (mín. '+MIN_PART+')</span><span class="st '+(okPart?'ok':'no')+'">'+
+    (okPart?'✓ cumplido':partidas+' / '+MIN_PART)+'</span></div>';
+
+if(!puede){
+  $('resto').innerHTML='<div style="background:var(--panel);border:1px solid var(--line);border-radius:18px;'+
+    'padding:24px;text-align:center;margin-top:16px">'+
+    '<div style="color:var(--muted);font-size:13.5px;line-height:1.8">'+
+    (!okSaldo?'Tu balance está en cero. Juega y gana para poder retirar.':
+     !okDep?'Necesitas un depósito de al menos $'+MIN_DEP+' para habilitar retiros.':
+     'Juega al menos una partida para habilitar tu retiro.')+'</div>'+
+    '<a href="'+(okDep?'index.html':'menibets-recargar.html')+'" style="display:inline-block;margin-top:16px;'+
+    'background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#07100b;border-radius:14px;'+
+    'padding:13px 26px;font-size:13.5px">'+(okDep?'Ir a jugar':'Depositar')+'</a></div>';
+}
+
+const METODOS=[
+  {id:'transfer',ic:'🏦',nom:'Transferencia bancaria',sub:'Banreservas · Popular · BHD · APAP',
+   campos:[['Banco','Ej: Banreservas'],['Número de cuenta','000-0000000-0'],
+           ['Nombre del titular','Como aparece en el banco'],['Cédula','000-0000000-0']]},
+  {id:'caribe',ic:'💵',nom:'Caribe Express',sub:'Retira en efectivo en cualquier sucursal',
+   campos:[['Nombre completo','Como aparece en tu cédula'],['Cédula','000-0000000-0'],
+           ['Teléfono','809-000-0000'],['Sucursal preferida','Ej: Villa Mella']]},
+  {id:'western',ic:'🌎',nom:'Western Union',sub:'Para jugadores fuera del país',
+   campos:[['Nombre completo','Como aparece en tu ID'],['País y ciudad','Ej: New York, USA'],
+           ['Documento','Pasaporte o licencia'],['Teléfono','+1 000-000-0000']]},
+  {id:'whatsapp',ic:'💬',nom:'Coordinar por WhatsApp',sub:'Un agente te contacta',
+   campos:[['Tu WhatsApp','+1 809-000-0000'],['Nombre completo','Como aparece en tu cédula']]},
+];
+let sel=null;
+
+function pintarMetodos(){
+  const m=$('methods'); if(!m) return;
+  m.innerHTML='';
+  METODOS.forEach(x=>{
+    const b=document.createElement('button');
+    b.className='m'+(sel===x.id?' on':'');
+    b.innerHTML='<span class="mi">'+x.ic+'</span><span class="mt"><span class="mn">'+x.nom+'</span>'+
+      '<span class="ms">'+x.sub+'</span></span><span class="mc">✓</span>';
+    b.onclick=()=>{ sel=x.id; pintarMetodos(); pintarForm(); };
+    m.appendChild(b);
+  });
+}
+function pintarForm(){
+  const f=$('form'); if(!f) return;
+  if(!sel){ f.innerHTML=''; $('go').disabled=true; return; }
+  const m=METODOS.find(x=>x.id===sel);
+  f.innerHTML=m.campos.map((c,i)=>
+    '<label class="fl">'+c[0]+'</label><input class="fi" id="f'+i+'" placeholder="'+c[1]+'" autocomplete="off">').join('');
+  $('go').disabled=false;
+}
+
+const go=$('go');
+if(go) go.onclick=async ()=>{
+  const m=METODOS.find(x=>x.id===sel);
+  const datos={};
+  for(let i=0;i<m.campos.length;i++){
+    const v=$('f'+i).value.trim();
+    if(!v){ toast('Completa <b>'+m.campos[i][0]+'</b>'); return; }
+    datos[m.campos[i][0]]=v;
+  }
+  go.disabled=true; go.textContent='Enviando…';
+  const monto=balance;
+  let codigo='MB-'+Date.now().toString().slice(-7), estado='pendiente';
+
+  if(API){
+    try{
+      const r=await fetch(API+'/api/retiro',{method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+(get('meni_token','')||'')},
+        body:JSON.stringify({metodo:m.id,datos})});
+      const d=await r.json();
+      if(d.error){ toast(d.error); go.disabled=false; go.textContent='Solicitar retiro'; return; }
+      codigo=d.codigo||codigo; estado=d.estado||estado;
+    }catch(e){ toast('No se pudo conectar. Intenta de nuevo.'); go.disabled=false; go.textContent='Solicitar retiro'; return; }
+  }
+  set(K.b,0);
+  $('pantalla').innerHTML=
+    '<div class="done"><div class="ic">✓</div>'+
+    '<div class="t">Solicitud recibida</div>'+
+    '<div class="s">$'+fmt(monto)+' vía '+m.nom+'</div>'+
+    '<div class="n">'+(estado==='aprobado'
+      ? 'Tu retiro fue <b style="color:var(--green)">aprobado</b> y sale en el próximo lote de pagos.'
+      : 'Tu retiro está en revisión y se paga en un máximo de 24 horas.')+
+    '<br>Código: <b>'+codigo+'</b></div>'+
+    '<a href="index.html" style="display:inline-block;margin-top:24px;background:linear-gradient(180deg,var(--gold-lt),var(--gold));'+
+    'color:#07100b;border-radius:14px;padding:14px 32px;font-size:13.5px">Volver al salón</a></div>';
+  $('bal').textContent='$0';
+};
+
+if(puede){ pintarMetodos(); pintarForm(); }
+})();
+</script>
+<!-- ================= MENÚ LATERAL ================= -->
+<button class="burger" id="burger" aria-label="Menú">
+  <span></span><span></span><span></span>
+</button>
+<div class="drawer-bg" id="drawer-bg"></div>
+<nav class="drawer" id="drawer">
+  <div class="dhead">
+    <div class="dav" id="d-av">🎮</div>
+    <div class="dinfo">
+      <div class="dn" id="d-name">Invitado</div>
+      <div class="dr" id="d-rank">Crea tu cuenta</div>
+    </div>
+    <button class="dx" id="d-close" aria-label="Cerrar">✕</button>
+  </div>
+
+  <div class="dbal">
+    <div>
+      <div class="dbk">Tu balance</div>
+      <div class="dbv" id="d-bal">$0</div>
+    </div>
+    <a class="dbtn" href="menibets-recargar.html">Depositar</a>
+  </div>
+
+  <div class="dsec">Mi cuenta</div>
+  <a class="ditem" href="menibets-perfil.html"><span class="di">◈</span><span class="dt">Mi perfil y estadísticas</span><span class="da">›</span></a>
+  <a class="ditem" href="menibets-recargar.html"><span class="di">＋</span><span class="dt">Depositar fondos</span><span class="da">›</span></a>
+  <a class="ditem" href="menibets-retirar.html"><span class="di">↑</span><span class="dt">Retirar mi dinero</span><span class="da">›</span></a>
+  <button class="ditem" id="d-chat"><span class="di">✉</span><span class="dt">Soporte</span><span class="da">›</span></button>
+
+  <div class="dsec">Los juegos</div>
+  <div class="dgames">
+    <a href="menibets-slots.html"><span>🎰</span>Tragamonedas</a>
+    <a href="menibets-ruleta.html"><span>◉</span>Ruleta</a>
+    <a href="menibets-blackjack.html"><span>♠</span>Blackjack</a>
+    <a href="cashbingo.html"><span>🎱</span>Bingo</a>
+    <a href="menibets-domino.html"><span>🁣</span>Dominó</a>
+    <a href="menibets-parchis.html"><span>🎲</span>Parchís</a>
+    <a href="menibets-keno.html"><span>🔢</span>Keno</a>
+    <a href="menibets-altabaja.html"><span>↕</span>Alta o Baja</a>
+    <a href="cashbattle.html"><span>🎯</span>CashBattle</a>
+    <a href="menibets-salas.html"><span>👥</span>Con amigos</a>
+  </div>
+
+  <div class="dsec">Modo prueba</div>
+  <a class="ditem demo" href="index.html?demo=1"><span class="di">▷</span>
+    <span class="dt">Probar gratis<i>Juega sin apostar dinero</i></span><span class="da">›</span></a>
+
+  <div class="dfoot">
+    <a href="index.html#reglas">Reglas</a> · <a href="https://wa.me/19295266025" target="_blank">WhatsApp</a>
+    <div class="dage">Solo mayores de 18 años</div>
+    <button class="dout" id="d-salir">Cerrar sesión</button>
+  </div>
+</nav>
+
+<script>/* ---- menú lateral ---- */
+(function(){
+  const $=id=>document.getElementById(id);
+  const K={u:'meni_user',b:'meni_bal',x:'meni_xp',av:'meni_av'};
+  const g=(k,d)=>{ try{const v=localStorage.getItem(k); return v===null?d:v;}catch(e){return d;} };
+  const RANKS=[[0,'Novato'],[100,'Aprendiz'],[300,'Jugador'],[700,'Veterano'],
+               [1400,'Tiguere'],[2500,'Maestro'],[4200,'Leyenda'],[7000,'El Patrón']];
+  function pintar(){
+    const u=g(K.u,''), b=parseFloat(g(K.b,'0'))||0, xp=parseFloat(g(K.x,'0'))||0;
+    let rank='Crea tu cuenta';
+    if(u){ rank=RANKS[0][1]; for(const [x,n] of RANKS) if(xp>=x) rank=n; }
+    const set=(id,v)=>{ const e=$(id); if(e) e.textContent=v; };
+    set('d-name', u||'Invitado');
+    set('d-rank', rank);
+    set('d-av', g(K.av,'🎮'));
+    set('d-bal', '$'+Math.round(b).toLocaleString('es-DO'));
+    const out=$('d-salir'); if(out) out.style.display=u?'block':'none';
+  }
+  function abrir(v){
+    $('drawer').classList.toggle('on',v);
+    $('drawer-bg').classList.toggle('on',v);
+    $('burger').classList.toggle('on',v);
+    document.body.style.overflow=v?'hidden':'';
+    if(v) pintar();
+  }
+  $('burger').onclick=()=>abrir(!$('drawer').classList.contains('on'));
+  $('d-close').onclick=()=>abrir(false);
+  $('drawer-bg').onclick=()=>abrir(false);
+  const s=$('d-salir');
+  if(s) s.onclick=()=>{ if(confirm('¿Cerrar sesión?')){ try{localStorage.removeItem(K.u);}catch(e){} location.href='index.html'; } };
+  const c=$('d-chat');
+  if(c) c.onclick=()=>{
+    abrir(false);
+    const fab=document.getElementById('cfab');
+    if(fab){ setTimeout(()=>fab.click(),320); }
+    else location.href='index.html#soporte';
+  };
+  pintar();
+})();
+</script>
+</body>
+</html>
