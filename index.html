@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07100b">
+<title>MENIBETS · Juega y Gana</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#07100b;--panel:#0d1a12;--panel2:#12251a;--line:rgba(212,175,110,.15);--line2:rgba(212,175,110,.32);
+    --green:#3ddc84;--green-dim:#2a9d5f;--white:#f4f1e8;--muted:#8fa596;
+    --gold:#d9b370;--gold-lt:#f0d9a8;--gold-dk:#8a6d3a;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;min-height:100%;background:var(--bg);font-family:'Jost',sans-serif;color:var(--white);}
+  body{display:flex;flex-direction:column;align-items:center;padding:0 0 calc(34px + env(safe-area-inset-bottom));min-height:100vh;
+    background:
+      radial-gradient(120% 65% at 50% -8%, rgba(217,179,112,.10) 0%, transparent 55%),
+      radial-gradient(90% 55% at 50% 100%, rgba(15,53,36,.5) 0%, transparent 60%),
+      linear-gradient(180deg,#08130c 0%, #07100b 100%);}
+  button,a{font-family:'Jost';cursor:pointer;text-decoration:none;color:inherit;}
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.035) .6px, transparent .6px);background-size:3px 3px;}
+
+  .hero{padding:30px 0 6px;text-align:center;}
+  .hero h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(58px,17vw,104px);line-height:.92;
+    letter-spacing:-.015em;margin-top:24px;text-shadow:0 4px 40px rgba(0,0,0,.5);}
+  .hero h1 .l1,.hero h1 .l2{display:block;}
+  .hero h1 .l1{color:var(--white);}
+  .hero h1 .l2{color:var(--white);opacity:.92;}
+  .hero h1 span{display:block;font-style:italic;font-weight:700;
+    background:linear-gradient(170deg,#fbeccb 0%,var(--gold-lt) 30%,var(--gold) 70%,#a67c3d 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 3px 26px rgba(217,179,112,.35));}
+  .hero p{color:var(--muted);font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;font-weight:400;margin-top:16px;}
+  .live{display:inline-flex;align-items:center;gap:9px;background:transparent;border:1px solid var(--line);
+    border-radius:2px;padding:8px 18px;font-weight:400;font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);}
+  .live b{color:var(--gold);font-weight:500;}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:28px;}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:14px 8px;text-align:center;}
+  .stat .v{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:26px;color:var(--gold);line-height:1;}
+  .stat .k{font-size:8px;letter-spacing:.2em;color:var(--muted);font-weight:400;text-transform:uppercase;margin-top:6px;}
+
+
+  .logobox{width:100%;display:flex;justify-content:center;padding:10px 0 0;}
+  .logo-mark{width:min(300px,72vw);height:auto;display:block;
+    filter:drop-shadow(0 6px 30px rgba(217,179,112,.22));}
+  .topbar .mark{display:none;}
+  .topbar{justify-content:flex-end;}
+
+  /* ---------- cabecera compacta ---------- */
+  .logobox{width:100%;display:flex;justify-content:center;padding:2px 0 0;}
+  .logo-mark{width:min(210px,52vw);height:auto;display:block;
+    filter:drop-shadow(0 6px 26px rgba(217,179,112,.22));
+    animation:logoIn 1s cubic-bezier(.2,.9,.3,1) both;}
+  @keyframes logoIn{from{opacity:0;transform:translateY(-10px) scale(.94)}to{opacity:1;transform:none}}
+  .pitch{text-align:center;margin:6px 0 4px;}
+  .pitch h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(30px,8vw,44px);
+    line-height:1.05;letter-spacing:-.01em;animation:up .8s .1s cubic-bezier(.2,.9,.3,1) both;}
+  .pitch h1 span{font-style:italic;
+    background:linear-gradient(170deg,#fbeccb,#f0d9a8 35%,#d9b370 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .pitch p{color:var(--muted);font-size:12px;margin-top:7px;letter-spacing:.04em;
+    animation:up .8s .22s cubic-bezier(.2,.9,.3,1) both;}
+  @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ---------- entrada escalonada de las mesas ---------- */
+  .sec{animation:up .7s .3s cubic-bezier(.2,.9,.3,1) both;}
+  .games .game{animation:cardIn .7s cubic-bezier(.2,.9,.3,1) both;}
+  .games .game:nth-child(1){animation-delay:.34s}
+  .games .game:nth-child(2){animation-delay:.40s}
+  .games .game:nth-child(3){animation-delay:.46s}
+  .games .game:nth-child(4){animation-delay:.52s}
+  .games .game:nth-child(5){animation-delay:.58s}
+  .games .game:nth-child(6){animation-delay:.64s}
+  .games .game:nth-child(7){animation-delay:.70s}
+  .games .game:nth-child(8){animation-delay:.76s}
+  @keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+
+  /* ---------- vida en las tarjetas ---------- */
+  .game{position:relative;transition:transform .3s cubic-bezier(.2,.9,.3,1),
+    box-shadow .3s ease,border-color .3s ease;}
+  .game::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.10) 48%,transparent 60%);
+    transform:translateX(-120%);transition:transform .8s ease;}
+  .game:hover{transform:translateY(-5px);border-color:var(--line2);
+    box-shadow:0 18px 44px rgba(0,0,0,.5);}
+  .game:hover::after{transform:translateX(120%);}
+  .game:active{transform:translateY(-1px) scale(.99);}
+  .game .art{transition:transform .6s cubic-bezier(.2,.9,.3,1);}
+  .game:hover .art{transform:scale(1.05);}
+  .game .go{transition:background .3s,color .3s,letter-spacing .3s;}
+  .game:hover .go{background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#07100b;}
+
+  /* brillo lento en los acentos dorados */
+  .pitch h1 span,.wallet .amt{background-size:200% 100%;animation:up .8s .1s both, shimmer 6s 1s linear infinite;}
+  @keyframes shimmer{0%{background-position:0% 0}100%{background-position:200% 0}}
+
+  /* bloques de abajo entran al hacer scroll */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1);}
+  .reveal.on{opacity:1;transform:none;}
+
+  .topbar{animation:fade .6s both;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}}
+  .crest{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;}
+  .crest .rl{height:1px;width:56px;background:linear-gradient(90deg,transparent,var(--gold-dk));}
+  .crest .rl.r{background:linear-gradient(270deg,transparent,var(--gold-dk));}
+  .crest .dm{width:5px;height:5px;transform:rotate(45deg);background:var(--gold);}
+  .wrap{width:100%;max-width:600px;padding:0 16px;position:relative;z-index:1;}
+
+  /* ---- barra superior ---- */
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 0 4px;padding-left:52px;position:sticky;top:0;
+    background:linear-gradient(180deg,var(--bg) 76%,transparent);z-index:6;}
+  .mark{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:29px;letter-spacing:.07em;line-height:1;}
+  .mark span{font-style:italic;background:linear-gradient(180deg,var(--gold-lt),var(--gold));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .wallet{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:8px 9px 8px 15px;}
+  .wallet .amt{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:23px;color:var(--gold);line-height:1;}
+  .wallet .k{font-size:8px;letter-spacing:.24em;color:var(--muted);font-weight:400;text-transform:uppercase;}
+  .wallet .add{background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:var(--bg);border:none;border-radius:2px;
+    width:34px;height:34px;font-size:20px;font-weight:400;line-height:1;display:flex;align-items:center;justify-content:center;}
+
+  /* ---- tarjeta de nivel ---- */
+  .lvl{background:linear-gradient(155deg,rgba(255,255,255,.04),transparent 55%),var(--panel);
+    border:1px solid var(--line);border-radius:4px;padding:18px 20px;margin-top:8px;display:flex;align-items:center;gap:16px;}
+  .lvl .badge{width:56px;height:56px;border-radius:2px;background:rgba(217,179,112,.08);border:1px solid var(--line2);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;}
+  .lvl .badge .n{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:var(--gold);line-height:.9;}
+  .lvl .badge .t{font-size:7.5px;letter-spacing:.2em;color:var(--muted);font-weight:400;text-transform:uppercase;margin-top:2px;}
+  .lvl .info{flex:1;min-width:0;}
+  .lvl .rank{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:24px;letter-spacing:.03em;line-height:1.1;}
+  .lvl .next{font-size:11px;color:var(--muted);font-weight:300;margin-top:5px;letter-spacing:.04em;}
+  .lvl .next b{color:var(--gold);font-weight:500;}
+  .bar{height:3px;background:rgba(255,255,255,.06);border-radius:0;margin-top:12px;overflow:hidden;}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-dk),var(--gold-lt));}
+
+  /* ---- encabezado de sección ---- */
+  .sec{margin-top:16px;display:flex;align-items:baseline;justify-content:space-between;}
+  .sec h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:30px;letter-spacing:.03em;}
+  .sec .hint{font-size:9.5px;letter-spacing:.22em;color:var(--muted);font-weight:400;text-transform:uppercase;}
+
+  /* ---- catálogo de juegos ---- */
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:11px;}
+  .game{display:block;background:linear-gradient(165deg,rgba(255,255,255,.04),transparent 50%),var(--panel);
+    border:1px solid var(--line);border-radius:4px;overflow:hidden;
+    transition:transform .16s ease,border-color .3s ease;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+  .game:active{transform:scale(.982);}
+  .game.wide{grid-column:1 / -1;}
+  .art{width:100%;aspect-ratio:16/10;display:block;background:#0e150f;}
+  .game.wide .art{aspect-ratio:20/7;}
+  .body{padding:13px 14px 15px;}
+  .row1{display:flex;align-items:center;gap:8px;}
+  .gn{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:25px;line-height:1;letter-spacing:.03em;}
+  .game.wide .gn{font-size:32px;}
+  .tag{font-size:8px;letter-spacing:.22em;font-weight:400;text-transform:uppercase;border-radius:1px;padding:4px 8px;
+    white-space:nowrap;border:1px solid currentColor;}
+  .tag.vivo{background:transparent;color:var(--green);}
+  .tag.nuevo{background:transparent;color:var(--gold);}
+  .gd{color:var(--muted);font-size:12.5px;font-weight:300;margin-top:8px;line-height:1.65;}
+  .foot2{display:flex;align-items:center;justify-content:space-between;margin-top:11px;gap:8px;}
+  .price{font-size:10.5px;font-weight:300;color:var(--muted);letter-spacing:.1em;}
+  .price b{color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;letter-spacing:0;}
+  .go{background:transparent;color:var(--gold-lt);border:1px solid var(--gold-dk);border-radius:2px;
+    font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;padding:10px 20px;white-space:nowrap;font-weight:400;}
+
+  /* ---- cómo cobrar ---- */
+  .pay{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:20px;}
+  .pay h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:24px;letter-spacing:.03em;}
+  .pay p{color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.6;}
+  .ways{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;}
+  .way{background:transparent;border:1px solid var(--line);border-radius:2px;padding:13px;display:flex;align-items:center;gap:11px;}
+  .way svg{flex-shrink:0;}
+  .way .wn{font-weight:700;font-size:13px;line-height:1.2;}
+  .way .ws{font-size:10.5px;color:var(--muted);font-weight:600;}
+
+  .foot{margin-top:26px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.9;padding-bottom:8px;}
+  .foot b{color:var(--white);}
+  .age{display:inline-block;border:1px solid var(--line2);border-radius:1px;padding:6px 14px;margin-top:12px;
+    font-weight:400;font-size:9.5px;letter-spacing:.24em;color:var(--gold);}
+
+  /* ---- modal ---- */
+  .modal{position:fixed;inset:0;background:rgba(5,9,6,.9);backdrop-filter:blur(8px);z-index:40;
+    display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal.on{display:flex;}
+  .sheet{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;}
+  .sheet h3{font-family:'Barlow Condensed';font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.03em;}
+  .sheet p{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.6;}
+  .packs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px;}
+  .pack{display:block;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center;}
+  .pack.best{border-color:var(--green-dim);}
+  .pack .bc{font-family:'Barlow Condensed';font-weight:800;font-size:23px;color:var(--green);line-height:1;}
+  .pack .rd{font-size:12px;color:var(--muted);font-weight:700;margin-top:4px;}
+  .pack .bonus{font-size:9.5px;color:var(--gold);font-weight:800;letter-spacing:.08em;margin-top:3px;text-transform:uppercase;}
+  .sheet .close{width:100%;margin-top:15px;background:var(--panel2);border:1px solid var(--line);color:var(--white);
+    border-radius:10px;padding:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:14px;}
+
+  /* ---- reglas ---- */
+  .rules{margin-top:13px;display:flex;flex-direction:column;gap:9px;}
+  .rules details{background:var(--panel);border:1px solid var(--line);border-radius:3px;overflow:hidden;}
+  .rules summary{list-style:none;cursor:pointer;padding:17px 19px;font-family:'Cormorant Garamond',serif;font-weight:600;
+    font-size:20px;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center;}
+  .rules summary::-webkit-details-marker{display:none;}
+  .rules summary::after{content:'+';color:var(--green);font-size:22px;font-weight:700;}
+  .rules details[open] summary::after{content:'−';}
+  .rules details[open] summary{border-bottom:1px solid var(--line);}
+  .rc{padding:14px 17px 17px;}
+  .rc p{color:var(--muted);font-size:13px;font-weight:300;line-height:1.8;margin-bottom:11px;}
+  .rc p:last-child{margin-bottom:0;}
+  .rc b{color:var(--gold);font-weight:500;}
+
+  /* ---- confianza ---- */
+  .trustgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px;}
+  .tcard{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:17px;}
+  .tcard .tn{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:17px;margin-top:11px;letter-spacing:.02em;}
+  .tcard .td{color:var(--muted);font-size:11.5px;font-weight:300;margin-top:6px;line-height:1.7;}
+  .resp{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:20px;}
+  .resp .rt{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;letter-spacing:.03em;}
+  .resp p{color:var(--muted);font-size:12px;font-weight:300;line-height:1.85;margin-top:10px;}
+  .resp b{color:var(--white);}
+  .lic{margin-top:15px;padding-top:14px;border-top:1px solid var(--line);}
+  .lic .lt{font-size:10px;letter-spacing:.18em;color:var(--muted);font-weight:700;text-transform:uppercase;}
+  .lic .ld{color:var(--muted);font-size:12px;font-weight:600;line-height:1.8;margin-top:7px;}
+  .lic .ld b{color:var(--white);}
+
+  /* ---- modal cuenta ---- */
+  .atabs{display:flex;gap:7px;margin-bottom:15px;}
+  .atab{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:10px;
+    font-weight:700;font-size:13px;letter-spacing:.06em;}
+  .atab.on{background:rgba(34,197,94,.13);border-color:var(--green);color:var(--green);}
+  .afield{margin-top:13px;}
+  .afield label{display:block;font-size:10px;letter-spacing:.16em;color:var(--muted);font-weight:700;
+    text-transform:uppercase;margin-bottom:6px;}
+  .afield input{width:100%;background:#0d140e;border:1px solid var(--line);border-radius:10px;color:var(--white);
+    font-family:'Rajdhani';font-weight:600;font-size:16px;padding:12px 14px;outline:none;}
+  .afield input:focus{border-color:var(--green);}
+  .acheck{display:flex;align-items:flex-start;gap:9px;margin-top:14px;color:var(--muted);font-size:12.5px;
+    font-weight:600;line-height:1.5;cursor:pointer;}
+  .acheck input{width:19px;height:19px;accent-color:var(--green);flex-shrink:0;margin-top:1px;}
+  .acheck b{color:var(--white);}
+  .aerr{color:var(--red);font-size:12.5px;font-weight:700;margin-top:11px;}
+  .ago{width:100%;margin-top:15px;background:var(--green);color:#04120a;border:none;border-radius:11px;padding:14px;
+    font-family:'Barlow Condensed';font-weight:800;font-size:18px;letter-spacing:.1em;text-transform:uppercase;}
+
+  /* ---- chat ---- */
+  .cfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;
+    background:var(--green);border:none;box-shadow:0 6px 20px rgba(34,197,94,.4);z-index:45;
+    display:flex;align-items:center;justify-content:center;}
+  .chat{position:fixed;right:14px;bottom:calc(80px + env(safe-area-inset-bottom));width:min(370px,calc(100vw - 28px));
+    max-height:min(560px,75vh);background:var(--panel);border:1px solid var(--line);border-radius:16px;z-index:46;
+    display:none;flex-direction:column;overflow:hidden;box-shadow:0 16px 50px rgba(0,0,0,.6);}
+  .chat.on{display:flex;}
+  .chead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);
+    background:var(--panel2);}
+  .chead .ct{font-family:'Barlow Condensed';font-weight:800;font-size:18px;letter-spacing:.03em;}
+  .chead .cs{font-size:11px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px;margin-top:2px;}
+  .dotg{width:7px;height:7px;border-radius:50%;background:var(--green);}
+  .chead button{background:none;border:none;color:var(--muted);font-size:16px;padding:4px 8px;}
+  .cbody{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;min-height:180px;}
+  .cmsg{max-width:86%;padding:10px 13px;border-radius:13px;font-size:13.5px;font-weight:600;line-height:1.55;}
+  .cmsg.bot{background:var(--panel2);border:1px solid var(--line);color:var(--white);align-self:flex-start;border-bottom-left-radius:4px;}
+  .cmsg.me{background:var(--green);color:#04120a;align-self:flex-end;border-bottom-right-radius:4px;}
+  .cmsg b{color:var(--green);} .cmsg.me b{color:#04120a;}
+  .cquicks{display:flex;gap:6px;padding:0 12px 10px;flex-wrap:wrap;}
+  .cquick{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:7px 12px;
+    font-size:11.5px;font-weight:700;}
+  .cinput{display:flex;gap:8px;padding:11px 12px;border-top:1px solid var(--line);}
+  .cinput input{flex:1;background:#0d140e;border:1px solid var(--line);border-radius:10px;color:var(--white);
+    font-family:'Rajdhani';font-weight:600;font-size:14.5px;padding:11px 13px;outline:none;}
+  .cinput input:focus{border-color:var(--green);}
+  .cinput button{background:var(--green);border:none;color:#04120a;border-radius:10px;width:44px;font-size:15px;font-weight:700;}
+  @media (max-width:400px){ .trustgrid{grid-template-columns:1fr;} }
+  @media (max-width:400px){ .games{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ==================== SUAVIZADO · CURVAS ==================== */
+  /* superficies redondeadas */
+  .room,.card,.box,.pl,.lb,.info,.tiers,.pay,.stat,.opt,.chip,.stake,
+  .turnbar,.caller,.table,.felt,.board,.tot,.pot,.summary,.cardbox,
+  .players,.wheelbox,.rw,.grow,.prz,.seat,.game,.lvl,.tcard,.resp,
+  .sheet,.pack,.way,.prow,.plc,.pchip,.wallet,.bal,.hero,.acts,.tab{
+    border-radius:18px !important;}
+  .btn,.cta,.go,.ago,.paybtn,.rollbtn,.bingobtn,.room button,.back,.dep,
+  .close,.add,.plus,.chip,.stake,.opt,.sb,.lbtab,.atab,.rwgo,.passbtn,
+  .cquick,.avo,.pack{border-radius:14px !important;}
+  .cell,.n,.out,.mini,.hn,.sc,.dom,.tip{border-radius:10px !important;}
+  .cfab,.avatar,.lbav,.pav,.gic,.rwic,.badge,.plus,.add{border-radius:50% !important;}
+  .avatar,.badge{border-radius:22px !important;}
+  input,.wd-in,.afield input,.cinput input,.joinin input{border-radius:14px !important;}
+
+  /* palabras: menos mayúscula forzada, menos separación */
+  h1,h2,h3,.logo,.brand,.gn,.rn,.pname,.big,.sec h2,.rules summary,
+  .pay h3,.resp .rt,.sheet h3,.tcard .tn,.info .it{
+    text-transform:none !important;letter-spacing:.01em !important;}
+  .sub,.tagline,.eyebrow,.label,.k,.hint,.ci-k,.pk,.sname,.handlbl,
+  .ph,.lbh .s,.wsub,.plmain .k,.plc .k,.stat .k,.cardhead{
+    letter-spacing:.12em !important;font-size:11px !important;}
+  .btn,.cta,.go,.ago,.paybtn,.rollbtn,.room button,.back,.dep,.close,
+  .sb,.rwgo,.passbtn,.lbtab,.atab{
+    letter-spacing:.06em !important;text-transform:none !important;
+    font-size:14px !important;font-weight:500 !important;}
+  .bingobtn{letter-spacing:.12em !important;}
+  .status,.msg,.foot,.howto,.gd,.rc p,.td,.rwd,.gsub{
+    letter-spacing:0 !important;text-transform:none !important;}
+
+  /* sombras suaves en vez de bordes duros */
+  .room,.game,.cardbox,.lvl,.tcard,.stat,.info,.pl,.lb{
+    box-shadow:0 8px 28px rgba(0,0,0,.35) !important;}
+
+  /* ================= MENÚ LATERAL ================= */
+  .burger{position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:48;
+    width:44px;height:44px;border-radius:50%;background:rgba(13,26,18,.9);border:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5px;
+    backdrop-filter:blur(8px);transition:transform .2s,border-color .25s;}
+  .burger span{display:block;width:17px;height:1.6px;background:var(--gold);border-radius:2px;transition:.3s;}
+  .burger:active{transform:scale(.93);}
+  .burger.on span:nth-child(1){transform:translateY(6.1px) rotate(45deg);}
+  .burger.on span:nth-child(2){opacity:0;}
+  .burger.on span:nth-child(3){transform:translateY(-6.1px) rotate(-45deg);}
+  .drawer-bg{position:fixed;inset:0;background:rgba(4,9,6,.75);backdrop-filter:blur(4px);z-index:49;
+    opacity:0;pointer-events:none;transition:opacity .3s;}
+  .drawer-bg.on{opacity:1;pointer-events:auto;}
+  .drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:50;overflow-y:auto;
+    background:linear-gradient(170deg,#12251a,#0a1610);border-right:1px solid var(--line2);
+    transform:translateX(-102%);transition:transform .38s cubic-bezier(.3,.9,.3,1);
+    padding:calc(16px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom));}
+  .drawer.on{transform:none;box-shadow:14px 0 50px rgba(0,0,0,.6);}
+  .dhead{display:flex;align-items:center;gap:12px;padding:4px 18px 16px;}
+  .dav{width:48px;height:48px;border-radius:50%;background:rgba(217,179,112,.12);border:1px solid var(--line2);
+    display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+  .dinfo{flex:1;min-width:0;}
+  .dn{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:20px;line-height:1.1;}
+  .dr{font-size:11.5px;color:var(--gold);margin-top:2px;}
+  .dx{background:none;border:none;color:var(--muted);font-size:16px;padding:6px;}
+  .dbal{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 14px 6px;
+    padding:14px 16px;border-radius:18px;background:rgba(217,179,112,.07);border:1px solid var(--line);}
+  .dbk{font-size:9.5px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;}
+  .dbv{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:26px;color:var(--gold);line-height:1;margin-top:3px;}
+  .dbtn{background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#07100b;border-radius:12px;
+    padding:10px 15px;font-size:12.5px;font-weight:500;white-space:nowrap;}
+  .dsec{font-size:9.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;padding:18px 20px 8px;}
+  .ditem{display:flex;align-items:center;gap:13px;width:calc(100% - 20px);margin:0 10px;padding:13px 12px;
+    border-radius:14px;background:transparent;border:none;color:var(--white);text-align:left;
+    font-size:14.5px;transition:background .22s;}
+  .ditem:active{background:rgba(217,179,112,.1);}
+  .ditem .di{width:26px;text-align:center;color:var(--gold);font-size:15px;flex-shrink:0;}
+  .ditem .dt{flex:1;display:flex;flex-direction:column;}
+  .ditem .dt i{font-style:normal;font-size:11px;color:var(--muted);margin-top:2px;}
+  .ditem .da{color:var(--muted);font-size:17px;}
+  .ditem.demo{background:rgba(61,220,132,.08);border:1px solid rgba(61,220,132,.3);}
+  .ditem.demo .di{color:var(--green);}
+  .dgames{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 14px;}
+  .dgames a{display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:13px;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:12.5px;transition:.22s;}
+  .dgames a span{font-size:15px;}
+  .dgames a:active{background:rgba(217,179,112,.12);border-color:var(--line2);}
+  .dfoot{margin-top:22px;padding:16px 20px 0;border-top:1px solid var(--line);text-align:center;
+    font-size:12px;color:var(--muted);}
+  .dfoot a{color:var(--gold);}
+  .dage{font-size:10px;letter-spacing:.14em;margin-top:8px;opacity:.7;}
+  .dout{margin-top:14px;width:100%;background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:12px;padding:11px;font-size:12.5px;}
+  @media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+</style>
+<script>/* ---- MODO PRUEBA: fichas de práctica, sin dinero real ---- */
+(function(){
+  const K={demo:'meni_demo',demobal:'meni_demobal'};
+  const g=(k,d)=>{ try{const v=localStorage.getItem(k); return v===null?d:v;}catch(e){return d;} };
+  const s=(k,v)=>{ try{localStorage.setItem(k,v);}catch(e){} };
+
+  // activar/desactivar por la URL
+  const q=location.search;
+  if(q.indexOf('demo=1')>=0){ s(K.demo,'1'); if(g(K.demobal,null)===null) s(K.demobal,'5000'); }
+  if(q.indexOf('demo=0')>=0){ s(K.demo,'0'); }
+  const enDemo = g(K.demo,'0')==='1';
+  if(!enDemo) return;
+
+  // el balance del juego pasa a ser el de práctica
+  const realGet=localStorage.getItem.bind(localStorage);
+  const realSet=localStorage.setItem.bind(localStorage);
+  localStorage.getItem=function(k){
+    if(k==='meni_bal') return realGet(K.demobal)||'5000';
+    if(k==='meni_user') return realGet('meni_user')||'Invitado';
+    return realGet(k);
+  };
+  localStorage.setItem=function(k,v){
+    if(k==='meni_bal') return realSet(K.demobal,v);
+    // en prueba no se tocan estadisticas ni dinero real
+    if(k==='meni_dep'||k==='meni_won'||k==='meni_bet'||k==='meni_stats'||k==='meni_xp') return;
+    return realSet(k,v);
+  };
+
+  // aviso permanente
+  document.addEventListener('DOMContentLoaded',()=>{
+    const b=document.createElement('div');
+    b.id='demobar';
+    b.innerHTML='<span class="dpt">Modo prueba</span>'+
+      '<span class="dps">Fichas de práctica · no es dinero real</span>'+
+      '<button id="demo-off">Salir</button>';
+    document.body.appendChild(b);
+    const st=document.createElement('style');
+    st.textContent='#demobar{position:fixed;left:0;right:0;bottom:0;z-index:47;display:flex;align-items:center;'+
+      'justify-content:center;gap:12px;padding:11px 14px calc(11px + env(safe-area-inset-bottom));'+
+      'background:linear-gradient(180deg,rgba(61,220,132,.14),rgba(7,16,11,.96));'+
+      'border-top:1px solid rgba(61,220,132,.4);backdrop-filter:blur(10px);font-family:Jost,sans-serif;}'+
+      '#demobar .dpt{color:#3ddc84;font-weight:500;font-size:13px;}'+
+      '#demobar .dps{color:#8fa596;font-size:11.5px;}'+
+      '#demobar button{background:transparent;border:1px solid rgba(212,175,110,.3);color:#d9b370;'+
+      'border-radius:10px;padding:7px 14px;font-size:11.5px;font-family:Jost;cursor:pointer;}'+
+      'body{padding-bottom:70px !important;}'+
+      '@media(max-width:380px){#demobar .dps{display:none}}';
+    document.head.appendChild(st);
+    document.getElementById('demo-off').onclick=()=>{
+      try{localStorage.setItem('meni_demo','0');}catch(e){}
+      location.href='index.html';
+    };
+  });
+})();
+</script>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="mark">Meni<span>bets</span></div>
+    <div id="guest" style="display:flex;gap:8px">
+      <button id="btn-entrar" style="background:var(--panel);border:1px solid var(--line);color:var(--white);
+        border-radius:10px;padding:10px 15px;font-weight:700;font-size:13px;letter-spacing:.06em">Entrar</button>
+      <button id="btn-crear" style="background:var(--green);border:none;color:#04120a;border-radius:10px;
+        padding:10px 16px;font-weight:800;font-size:13px;letter-spacing:.06em">Crear cuenta</button>
+    </div>
+    <div id="member" style="display:none;align-items:center;gap:9px">
+      <div style="text-align:right;line-height:1.15">
+        <div id="uname" style="font-weight:700;font-size:13px"></div>
+        <div id="bal" style="font-family:'Barlow Condensed';font-weight:800;font-size:19px;color:var(--green)">$0</div>
+      </div>
+      <a class="add" href="menibets-recargar.html" aria-label="Depositar">+</a>
+      <a href="menibets-perfil.html" title="Mi perfil" style="background:var(--panel);border:1px solid var(--line);
+        border-radius:9px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px">👤</a>
+      <button id="btn-salir" title="Salir" style="background:var(--panel);border:1px solid var(--line);color:var(--muted);
+        border-radius:9px;width:32px;height:32px;font-size:15px">⏻</button>
+    </div>
+  </div>
+
+  <!-- NIVEL -->
+
+  <div class="logobox">
+<svg class="logo-mark" viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MENIBETS">
+  <defs>
+    <linearGradient id="au" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbeccb"/><stop offset="42%" stop-color="#e8ce96"/>
+      <stop offset="70%" stop-color="#c9a24a"/><stop offset="100%" stop-color="#9c7638"/>
+    </linearGradient>
+    <linearGradient id="au2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7e3ba"/><stop offset="55%" stop-color="#d9b370"/><stop offset="100%" stop-color="#a37c3c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#d9b370" stop-opacity=".28"/><stop offset="100%" stop-color="#d9b370" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="150" cy="72" rx="96" ry="66" fill="url(#glow)"/>
+
+  <!-- ruleta -->
+  <g transform="translate(150,72)">
+    <circle r="52" fill="none" stroke="url(#au2)" stroke-width="2.4"/>
+    <circle r="44" fill="none" stroke="url(#au2)" stroke-width="1" opacity=".55"/>
+    <g>
+      <path d="M0-44 A44 44 0 0 1 31.1-31.1 L0 0Z" fill="#f4f1e8" opacity=".92"/>
+      <path d="M31.1-31.1 A44 44 0 0 1 44 0 L0 0Z" fill="#c9a24a" opacity=".85"/>
+      <path d="M44 0 A44 44 0 0 1 31.1 31.1 L0 0Z" fill="#f4f1e8" opacity=".72"/>
+      <path d="M31.1 31.1 A44 44 0 0 1 0 44 L0 0Z" fill="#a37c3c" opacity=".8"/>
+      <path d="M0 44 A44 44 0 0 1-31.1 31.1 L0 0Z" fill="#f4f1e8" opacity=".92"/>
+      <path d="M-31.1 31.1 A44 44 0 0 1-44 0 L0 0Z" fill="#c9a24a" opacity=".85"/>
+      <path d="M-44 0 A44 44 0 0 1-31.1-31.1 L0 0Z" fill="#f4f1e8" opacity=".72"/>
+      <path d="M-31.1-31.1 A44 44 0 0 1 0-44 L0 0Z" fill="#a37c3c" opacity=".8"/>
+    </g>
+    <circle r="27" fill="#0b1710"/>
+    <circle r="27" fill="none" stroke="url(#au)" stroke-width="1.6"/>
+    <!-- dado dentro -->
+    <g transform="rotate(-12)">
+      <rect x="-15" y="-15" width="30" height="30" rx="7" fill="url(#au)"/>
+      <g fill="#0b1710">
+        <circle cx="-7" cy="-7" r="2.6"/><circle cx="7" cy="-7" r="2.6"/>
+        <circle cx="0" cy="0" r="2.6"/>
+        <circle cx="-7" cy="7" r="2.6"/><circle cx="7" cy="7" r="2.6"/>
+      </g>
+    </g>
+    <!-- bolita -->
+    <circle cx="0" cy="-38" r="4.6" fill="#f4f1e8"/>
+    <circle cx="-1.4" cy="-39.4" r="1.5" fill="#fff" opacity=".85"/>
+  </g>
+
+  <!-- cartas a la izquierda -->
+  <g transform="translate(58,86) rotate(-16)">
+    <rect x="-16" y="-23" width="32" height="46" rx="5" fill="#f4f1e8" opacity=".95"/>
+    <text x="-11" y="-8" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#0b1710">A</text>
+    <text x="0" y="10" font-family="Georgia,serif" font-size="17" fill="#0b1710" text-anchor="middle">♠</text>
+  </g>
+  <g transform="translate(74,90) rotate(9)">
+    <rect x="-15" y="-22" width="30" height="44" rx="5" fill="url(#au)"/>
+    <text x="-10" y="-7" font-family="Georgia,serif" font-size="12" font-weight="700" fill="#0b1710">K</text>
+    <text x="0" y="11" font-family="Georgia,serif" font-size="16" fill="#0b1710" text-anchor="middle">♥</text>
+  </g>
+
+  <!-- fichas a la derecha -->
+  <g transform="translate(238,96)">
+    <ellipse cx="0" cy="14" rx="21" ry="6.5" fill="#a37c3c" opacity=".55"/>
+    <circle cx="0" cy="6" r="20" fill="#f4f1e8"/>
+    <circle cx="0" cy="6" r="20" fill="none" stroke="#a37c3c" stroke-width="1.4"/>
+    <circle cx="0" cy="6" r="12" fill="none" stroke="#c9a24a" stroke-width="2.6" stroke-dasharray="5 4"/>
+    <circle cx="0" cy="-10" r="20" fill="url(#au)"/>
+    <circle cx="0" cy="-10" r="12" fill="none" stroke="#0b1710" stroke-width="2.4" stroke-dasharray="5 4" opacity=".55"/>
+  </g>
+
+  <!-- dado suelto -->
+  <g transform="translate(232,42) rotate(18)">
+    <rect x="-13" y="-13" width="26" height="26" rx="6" fill="#f4f1e8"/>
+    <g fill="#0b1710">
+      <circle cx="-6" cy="-6" r="2.2"/><circle cx="6" cy="6" r="2.2"/><circle cx="0" cy="0" r="2.2"/>
+    </g>
+  </g>
+
+  <!-- nombre -->
+  <text x="150" y="163" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif"
+        font-size="42" font-weight="700" letter-spacing="3" fill="url(#au)">MENIBETS</text>
+  <g stroke="url(#au2)" stroke-width="1.2">
+    <line x1="34" y1="176" x2="126" y2="176"/>
+    <line x1="174" y1="176" x2="266" y2="176"/>
+  </g>
+  <rect x="146" y="172" width="8" height="8" transform="rotate(45 150 176)" fill="#d9b370"/>
+</svg>
+  </div>
+
+  <div class="pitch">
+    <h1>Juega. Gana. <span>Cobra.</span></h1>
+    <p>Apuesta en tus juegos favoritos · en línea o con amigos</p>
+  </div>
+
+  <a id="btn-demo-hub" href="index.html?demo=1" style="display:flex;align-items:center;gap:13px;
+    background:rgba(61,220,132,.07);border:1px solid rgba(61,220,132,.32);border-radius:18px;
+    padding:15px 17px;margin-top:12px">
+    <span style="color:var(--green);font-size:17px">▷</span>
+    <span style="flex:1">
+      <span style="display:block;font-size:14.5px">Probar gratis</span>
+      <span style="display:block;color:var(--muted);font-size:11.5px;margin-top:2px">Juega con fichas de práctica, sin apostar dinero</span>
+    </span>
+    <span style="color:var(--muted);font-size:17px">›</span>
+  </a>
+
+  <div class="sec"><h2>El Salón</h2><span class="hint">Escoge tu mesa</span></div>
+
+  <div class="games">
+
+    <!-- CASHBATTLE (ancho) -->
+    <a class="game wide" href="cashbattle.html">
+      <svg class="art" viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Batalla de tiro">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a2f3d"/><stop offset="1" stop-color="#20402c"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="140" fill="url(#sky)"/>
+        <circle cx="330" cy="34" r="17" fill="#e8b44a" opacity=".35"/>
+        <path d="M0 104 L400 104 L400 140 L0 140Z" fill="#1b3524"/>
+        <path d="M0 104 Q60 88 110 104 T230 104 T400 100 L400 112 L0 112Z" fill="#162c1d"/>
+        <!-- palmeras -->
+        <g stroke="#2c5638" stroke-width="3" fill="none">
+          <path d="M52 104 Q49 82 54 66"/><path d="M348 104 Q352 84 346 68"/>
+        </g>
+        <g fill="#2f6b40">
+          <ellipse cx="54" cy="63" rx="17" ry="5"/><ellipse cx="54" cy="63" rx="5" ry="12"/>
+          <ellipse cx="346" cy="65" rx="15" ry="4.5"/><ellipse cx="346" cy="65" rx="4.5" ry="11"/>
+        </g>
+        <!-- edificios -->
+        <rect x="126" y="60" width="52" height="44" fill="#233b2c"/><rect x="126" y="60" width="52" height="6" fill="#2d4a37"/>
+        <rect x="136" y="72" width="10" height="12" fill="#e8b44a" opacity=".45"/>
+        <rect x="156" y="72" width="10" height="12" fill="#e8b44a" opacity=".25"/>
+        <rect x="228" y="72" width="44" height="32" fill="#1f3327"/><rect x="228" y="72" width="44" height="5" fill="#2a4231"/>
+        <!-- operadores -->
+        <g>
+          <ellipse cx="196" cy="127" rx="15" ry="4" fill="#000" opacity=".3"/>
+          <rect x="188" y="82" width="17" height="26" rx="5" fill="#2b4636"/>
+          <circle cx="196" cy="76" r="8" fill="#3c5c48"/><rect x="189" y="70" width="15" height="5" rx="2" fill="#22c55e"/>
+          <rect x="203" y="88" width="24" height="4" rx="1.5" fill="#141b16"/>
+          <rect x="190" y="107" width="6" height="14" fill="#233a2c"/><rect x="198" y="107" width="6" height="14" fill="#233a2c"/>
+        </g>
+        <g opacity=".75">
+          <ellipse cx="288" cy="124" rx="12" ry="3.5" fill="#000" opacity=".3"/>
+          <rect x="282" y="86" width="14" height="22" rx="4" fill="#26402f"/>
+          <circle cx="289" cy="81" r="6.5" fill="#35513f"/>
+          <rect x="294" y="91" width="19" height="3.5" rx="1.5" fill="#141b16"/>
+          <rect x="283" y="107" width="5" height="12" fill="#1f3327"/><rect x="290" y="107" width="5" height="12" fill="#1f3327"/>
+        </g>
+        <!-- mira -->
+        <g stroke="#22c55e" stroke-width="2" opacity=".9" fill="none">
+          <circle cx="196" cy="76" r="16"/><path d="M196 54v8M196 90v8M174 76h8M210 76h8"/>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="row1"><div class="gn">CashBattle</div><span class="tag vivo">En vivo</span></div>
+        <div class="gd">Batalla de eliminación en 3D. Cinco jugadores, una sola vida. El último en pie cobra por cada baja.</div>
+        <div class="foot2"><div class="price">Desde <b>$50</b> · 5 jugadores</div><span class="go">Jugar</span></div>
+      </div>
+    </a>
+
+
+    <!-- TRAGAMONEDAS -->
+    <a class="game wide" href="menibets-slots.html">
+      <svg class="art" viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Tragamonedas">
+        <defs>
+          <linearGradient id="slg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a3a26"/><stop offset="100%" stop-color="#0c1d13"/>
+          </linearGradient>
+          <linearGradient id="slgold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fbeccb"/><stop offset="55%" stop-color="#d9b370"/><stop offset="100%" stop-color="#9c7638"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="140" fill="url(#slg)"/>
+        <ellipse cx="200" cy="60" rx="150" ry="70" fill="#d9b370" opacity=".07"/>
+        <rect x="86" y="26" width="228" height="88" rx="14" fill="#0a1710" stroke="url(#slgold)" stroke-width="2"/>
+        <g>
+          <rect x="98" y="38" width="62" height="64" rx="8" fill="#08130c" stroke="rgba(217,179,112,.25)"/>
+          <rect x="169" y="38" width="62" height="64" rx="8" fill="#08130c" stroke="rgba(217,179,112,.25)"/>
+          <rect x="240" y="38" width="62" height="64" rx="8" fill="#08130c" stroke="rgba(217,179,112,.25)"/>
+        </g>
+        <text x="129" y="82" font-size="34" text-anchor="middle">👑</text>
+        <text x="200" y="82" font-size="34" text-anchor="middle">👑</text>
+        <text x="271" y="82" font-size="34" text-anchor="middle">👑</text>
+        <rect x="92" y="64" width="216" height="2" fill="#d9b370" opacity=".5"/>
+        <g transform="translate(340,70)">
+          <rect x="-5" y="-34" width="10" height="52" rx="5" fill="url(#slgold)"/>
+          <circle cx="0" cy="-40" r="11" fill="#b91d2e"/>
+          <circle cx="-3" cy="-43" r="3.5" fill="#fff" opacity=".45"/>
+        </g>
+        <g transform="translate(52,96)">
+          <circle cx="0" cy="0" r="15" fill="url(#slgold)"/>
+          <text x="0" y="6" font-size="15" text-anchor="middle" fill="#07100b">$</text>
+          <circle cx="20" cy="14" r="11" fill="url(#slgold)" opacity=".7"/>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="row1"><div class="gn">Tragamonedas</div><span class="tag nuevo">Nuevo</span></div>
+        <div class="gd">Cinco rodillos, nueve líneas y el comodín que sustituye todo. Premio mayor de 1,710 veces tu línea.</div>
+        <div class="foot2"><div class="price">Desde <b>$45</b> por giro</div><span class="go">Jugar</span></div>
+      </div>
+    </a>
+
+    <!-- DOMINÓ -->
+    <a class="game" href="menibets-domino.html">
+      <svg class="art" viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dominó dominicano">
+        <rect width="200" height="125" fill="#12321f"/>
+        <ellipse cx="100" cy="66" rx="86" ry="50" fill="#164028"/>
+        <ellipse cx="100" cy="66" rx="78" ry="44" fill="none" stroke="#1e5636" stroke-width="2"/>
+        <g fill="#fbfdfb">
+          <rect x="60" y="52" width="20" height="38" rx="3" transform="rotate(-8 70 71)"/>
+          <rect x="86" y="50" width="20" height="38" rx="3"/>
+          <rect x="112" y="52" width="20" height="38" rx="3" transform="rotate(8 122 71)"/>
+        </g>
+        <g stroke="#9aa89a" stroke-width="1.2">
+          <path d="M62 71h17" transform="rotate(-8 70 71)"/><path d="M87 69h18"/><path d="M114 71h17" transform="rotate(8 122 71)"/>
+        </g>
+        <g fill="#12210f">
+          <circle cx="66" cy="60" r="2.3"/><circle cx="74" cy="60" r="2.3"/>
+          <circle cx="66" cy="82" r="2.3"/><circle cx="70" cy="82" r="2.3"/><circle cx="74" cy="82" r="2.3"/>
+          <circle cx="92" cy="56" r="2.3"/><circle cx="100" cy="56" r="2.3"/><circle cx="92" cy="63" r="2.3"/><circle cx="100" cy="63" r="2.3"/>
+          <circle cx="96" cy="79" r="2.5"/>
+          <circle cx="118" cy="60" r="2.3"/><circle cx="126" cy="60" r="2.3"/><circle cx="118" cy="67" r="2.3"/><circle cx="126" cy="67" r="2.3"/>
+          <circle cx="118" cy="82" r="2.3"/><circle cx="126" cy="82" r="2.3"/>
+        </g>
+        <g fill="#fbfdfb" opacity=".55">
+          <rect x="14" y="30" width="13" height="24" rx="2.5" transform="rotate(-16 20 42)"/>
+          <rect x="172" y="30" width="13" height="24" rx="2.5" transform="rotate(16 178 42)"/>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="row1"><div class="gn">Dominó</div><span class="tag nuevo">Nuevo</span></div>
+        <div class="gd">Dominicano, en pareja. Domina o tranca la mesa.</div>
+        <div class="foot2"><div class="price">Desde <b>$25</b></div><span class="go">Jugar</span></div>
+      </div>
+    </a>
+
+    <!-- BINGO -->
+    <a class="game" href="cashbingo.html">
+      <svg class="art" viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bingo">
+        <rect width="200" height="125" fill="#141d16"/>
+        <rect x="26" y="20" width="112" height="88" rx="8" fill="#f4f7f4"/>
+        <g font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="13" text-anchor="middle">
+          <rect x="30" y="24" width="20" height="15" rx="3" fill="#3aa8f0"/><text x="40" y="35" fill="#0b100c">B</text>
+          <rect x="52" y="24" width="20" height="15" rx="3" fill="#e8b44a"/><text x="62" y="35" fill="#0b100c">I</text>
+          <rect x="74" y="24" width="20" height="15" rx="3" fill="#22c55e"/><text x="84" y="35" fill="#0b100c">N</text>
+          <rect x="96" y="24" width="20" height="15" rx="3" fill="#e14545"/><text x="106" y="35" fill="#0b100c">G</text>
+          <rect x="118" y="24" width="16" height="15" rx="3" fill="#b17df2"/><text x="126" y="35" fill="#0b100c">O</text>
+        </g>
+        <g fill="#dde5dd">
+          <rect x="30" y="42" width="20" height="14" rx="2.5"/><rect x="52" y="42" width="20" height="14" rx="2.5"/>
+          <rect x="74" y="42" width="20" height="14" rx="2.5"/><rect x="96" y="42" width="20" height="14" rx="2.5"/><rect x="118" y="42" width="16" height="14" rx="2.5"/>
+          <rect x="30" y="59" width="20" height="14" rx="2.5"/><rect x="74" y="59" width="20" height="14" rx="2.5"/>
+          <rect x="96" y="59" width="20" height="14" rx="2.5"/><rect x="118" y="59" width="16" height="14" rx="2.5"/>
+          <rect x="30" y="76" width="20" height="14" rx="2.5"/><rect x="52" y="76" width="20" height="14" rx="2.5"/>
+          <rect x="96" y="76" width="20" height="14" rx="2.5"/><rect x="118" y="76" width="16" height="14" rx="2.5"/>
+          <rect x="30" y="93" width="20" height="12" rx="2.5"/><rect x="52" y="93" width="20" height="12" rx="2.5"/>
+          <rect x="74" y="93" width="20" height="12" rx="2.5"/><rect x="118" y="93" width="16" height="12" rx="2.5"/>
+        </g>
+        <g fill="#22c55e">
+          <rect x="52" y="59" width="20" height="14" rx="2.5"/><rect x="52" y="76" width="20" height="14" rx="2.5"/>
+          <rect x="74" y="76" width="20" height="14" rx="2.5"/><rect x="96" y="93" width="20" height="12" rx="2.5"/>
+        </g>
+        <circle cx="166" cy="46" r="21" fill="#e8b44a"/>
+        <circle cx="160" cy="40" r="6.5" fill="#fff" opacity=".45"/>
+        <text x="166" y="53" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="21" fill="#0b100c" text-anchor="middle">42</text>
+        <circle cx="176" cy="83" r="12" fill="#3aa8f0" opacity=".85"/>
+        <circle cx="152" cy="88" r="9.5" fill="#e14545" opacity=".7"/>
+      </svg>
+      <div class="body">
+        <div class="row1"><div class="gn">Bingo</div><span class="tag vivo">En vivo</span></div>
+        <div class="gd">Se marca solo. Canta bingo antes que nadie.</div>
+        <div class="foot2"><div class="price">Desde <b>$20</b></div><span class="go">Jugar</span></div>
+      </div>
+    </a>
+
+    <!-- PARCHÍS -->
+    <a class="game" href="menibets-parchis.html">
+      <svg class="art" viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Parchís">
+        <rect width="200" height="125" fill="#141d16"/>
+        <rect x="52" y="14" width="96" height="96" rx="9" fill="#f2f6f2"/>
+        <rect x="56" y="18" width="38" height="38" rx="6" fill="#e8b44a" opacity=".85"/>
+        <rect x="106" y="18" width="38" height="38" rx="6" fill="#3aa8f0" opacity=".85"/>
+        <rect x="56" y="68" width="38" height="38" rx="6" fill="#22c55e" opacity=".85"/>
+        <rect x="106" y="68" width="38" height="38" rx="6" fill="#e14545" opacity=".85"/>
+        <rect x="94" y="18" width="12" height="88" fill="#e6ece6"/>
+        <rect x="56" y="56" width="88" height="12" fill="#e6ece6"/>
+        <g stroke="#c9d4c9" stroke-width="1">
+          <path d="M100 18v88M56 62h88"/>
+        </g>
+        <rect x="88" y="50" width="24" height="24" rx="5" fill="#0b100c"/>
+        <text x="100" y="66" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="10" fill="#22c55e" text-anchor="middle">META</text>
+        <g>
+          <circle cx="75" cy="87" r="7" fill="#22c55e" stroke="#0b100c" stroke-width="1.5"/>
+          <circle cx="72.5" cy="84.5" r="2.2" fill="#fff" opacity=".5"/>
+          <circle cx="125" cy="37" r="7" fill="#3aa8f0" stroke="#0b100c" stroke-width="1.5"/>
+          <circle cx="122.5" cy="34.5" r="2.2" fill="#fff" opacity=".5"/>
+          <circle cx="100" cy="80" r="7" fill="#22c55e" stroke="#0b100c" stroke-width="1.5"/>
+          <circle cx="97.5" cy="77.5" r="2.2" fill="#fff" opacity=".5"/>
+        </g>
+        <g>
+          <rect x="14" y="72" width="30" height="30" rx="7" fill="#fbfdfb" transform="rotate(-12 29 87)"/>
+          <g fill="#12210f">
+            <circle cx="23" cy="79" r="2.6"/><circle cx="35" cy="82" r="2.6"/>
+            <circle cx="29" cy="88" r="2.6"/>
+            <circle cx="23" cy="93" r="2.6"/><circle cx="35" cy="96" r="2.6"/>
+          </g>
+        </g>
+        <g>
+          <rect x="158" y="80" width="26" height="26" rx="6" fill="#fbfdfb" transform="rotate(9 171 93)"/>
+          <g fill="#12210f">
+            <circle cx="165" cy="88" r="2.4"/><circle cx="177" cy="88" r="2.4"/>
+            <circle cx="165" cy="99" r="2.4"/><circle cx="177" cy="99" r="2.4"/>
+          </g>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="row1"><div class="gn">Parchís</div><span class="tag nuevo">Nuevo</span></div>
+        <div class="gd">Cuatro fichas. Come al rival y llena tu meta.</div>
+        <div class="foot2"><div class="price">Desde <b>$25</b></div><span class="go">Jugar</span></div>
+      </div>
+    </a>
+
+    <!-- KENO -->
+    <a class="game" href="menibets-keno.html">
+      <svg class="art" viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Keno">
+        <rect width="200" height="125" fill="#141d16"/>
+        <g font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="12" text-anchor="middle">
+          <g fill="#1d281f">
+            <rect x="16" y="20" width="24" height="22" rx="5"/><rect x="44" y="20" width="24" height="22" rx="5"/>
+            <rect x="100" y="20" width="24" height="22" rx="5"/><rect x="156" y="20" width="24" height="22" rx="5"/>
+            <rect x="16" y="50" width="24" height="22" rx="5"/><rect x="72" y="50" width="24" height="22" rx="5"/>
+            <rect x="128" y="50" width="24" height="22" rx="5"/><rect x="156" y="50" width="24" height="22" rx="5"/>
+            <rect x="44" y="80" width="24" height="22" rx="5"/><rect x="100" y="80" width="24" height="22" rx="5"/>
+            <rect x="128" y="80" width="24" height="22" rx="5"/>
+          </g>
+          <g fill="#93a394">
+            <text x="28" y="35">3</text><text x="56" y="35">7</text><text x="112" y="35">21</text><text x="168" y="35">44</text>
+            <text x="28" y="65">52</text><text x="84" y="65">18</text><text x="140" y="65">9</text><text x="168" y="65">63</text>
+            <text x="56" y="95">31</text><text x="112" y="95">70</text><text x="140" y="95">12</text>
+          </g>
+          <!-- escogidos y acertados -->
+          <g>
+            <rect x="72" y="20" width="24" height="22" rx="5" fill="#22c55e"/><text x="84" y="35" fill="#04120a">15</text>
+            <rect x="128" y="20" width="24" height="22" rx="5" fill="#22c55e"/><text x="140" y="35" fill="#04120a">28</text>
+            <rect x="44" y="50" width="24" height="22" rx="5" fill="#22c55e"/><text x="56" y="65" fill="#04120a">36</text>
+            <rect x="100" y="50" width="24" height="22" rx="5" fill="#22c55e"/><text x="112" y="65" fill="#04120a">41</text>
+            <rect x="72" y="80" width="24" height="22" rx="5" fill="#22c55e"/><text x="84" y="95" fill="#04120a">58</text>
+          </g>
+          <g>
+            <rect x="16" y="80" width="24" height="22" rx="5" fill="none" stroke="#e8b44a" stroke-width="2"/><text x="28" y="95" fill="#e8b44a">5</text>
+            <rect x="156" y="80" width="24" height="22" rx="5" fill="none" stroke="#e8b44a" stroke-width="2"/><text x="168" y="95" fill="#e8b44a">77</text>
+          </g>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="row1"><div class="gn">Keno</div><span class="tag nuevo">Nuevo</span></div>
+        <div class="gd">Escoge números, salen 20 bolas, multiplica.</div>
+        <div class="foot2"><div class="price">Desde <b>$10</b></div><span class="go">Jugar</span></div>
+      </div>
+    </a>
+
+    <!-- RULETA -->
+    <a class="game" href="menibets-ruleta.html">
+      <svg class="art" viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ruleta">
+        <rect width="200" height="125" fill="#0e2416"/>
+        <circle cx="100" cy="63" r="50" fill="#141414" stroke="#e8b44a" stroke-width="2"/>
+        <g>
+          <path d="M100 13 A50 50 0 0 1 135 28 L100 63Z" fill="#c8202e"/>
+          <path d="M135 28 A50 50 0 0 1 150 63 L100 63Z" fill="#141414"/>
+          <path d="M150 63 A50 50 0 0 1 135 98 L100 63Z" fill="#c8202e"/>
+          <path d="M135 98 A50 50 0 0 1 100 113 L100 63Z" fill="#141414"/>
+          <path d="M100 113 A50 50 0 0 1 65 98 L100 63Z" fill="#c8202e"/>
+          <path d="M65 98 A50 50 0 0 1 50 63 L100 63Z" fill="#141414"/>
+          <path d="M50 63 A50 50 0 0 1 65 28 L100 63Z" fill="#22c55e"/>
+          <path d="M65 28 A50 50 0 0 1 100 13 L100 63Z" fill="#141414"/>
+        </g>
+        <circle cx="100" cy="63" r="27" fill="#0e2416" stroke="#1d4a30" stroke-width="2"/>
+        <circle cx="100" cy="63" r="19" fill="none" stroke="#e8b44a" stroke-width="1" opacity=".4"/>
+        <circle cx="124" cy="39" r="5" fill="#f2f7f2"/>
+        <path d="M100 8 l-6 11 h12Z" fill="#e8b44a"/>
+      </svg>
+      <div class="body">
+        <div class="row1"><div class="gn">Ruleta</div><span class="tag nuevo">Nuevo</span></div>
+        <div class="gd">Europea de un cero. Pleno paga 35 a 1.</div>
+        <div class="foot2"><div class="price">Desde <b>$5</b></div><span class="go">Jugar</span></div>
+      </div>
+    </a>
+
+    <!-- BLACKJACK -->
+    <a class="game" href="menibets-blackjack.html">
+      <svg class="art" viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Blackjack">
+        <rect width="200" height="125" fill="#14402a"/>
+        <ellipse cx="100" cy="70" rx="84" ry="46" fill="#17492f"/>
+        <ellipse cx="100" cy="70" rx="76" ry="40" fill="none" stroke="#1f5a39" stroke-width="1.5"/>
+        <g>
+          <rect x="58" y="38" width="42" height="60" rx="6" fill="#fdfefd" transform="rotate(-11 79 68)"/>
+          <text x="70" y="60" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="19" fill="#141414" transform="rotate(-11 79 68)">A</text>
+          <text x="70" y="88" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="21" fill="#141414" transform="rotate(-11 79 68)">♠</text>
+        </g>
+        <g>
+          <rect x="98" y="38" width="42" height="60" rx="6" fill="#fdfefd" transform="rotate(9 119 68)"/>
+          <text x="108" y="60" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="19" fill="#c8202e" transform="rotate(9 119 68)">K</text>
+          <text x="108" y="88" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="21" fill="#c8202e" transform="rotate(9 119 68)">♥</text>
+        </g>
+        <rect x="66" y="12" width="68" height="20" rx="7" fill="#e8b44a"/>
+        <text x="100" y="27" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="14" fill="#0b100c" text-anchor="middle">21</text>
+      </svg>
+      <div class="body">
+        <div class="row1"><div class="gn">Blackjack</div><span class="tag nuevo">Nuevo</span></div>
+        <div class="gd">Llega a 21. El blackjack paga 3 a 2.</div>
+        <div class="foot2"><div class="price">Desde <b>$10</b></div><span class="go">Jugar</span></div>
+      </div>
+    </a>
+
+    <!-- ALTA O BAJA -->
+    <a class="game" href="menibets-altabaja.html">
+      <svg class="art" viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Alta o baja">
+        <rect width="200" height="125" fill="#14402a"/>
+        <ellipse cx="100" cy="66" rx="80" ry="44" fill="#17492f"/>
+        <rect x="72" y="26" width="56" height="76" rx="9" fill="#fdfefd"/>
+        <text x="84" y="50" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="24" fill="#c8202e">7</text>
+        <text x="100" y="76" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="30" fill="#c8202e" text-anchor="middle" opacity=".2">♦</text>
+        <text x="116" y="96" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="24" fill="#c8202e" text-anchor="end">7</text>
+        <g>
+          <circle cx="36" cy="60" r="19" fill="#22c55e"/>
+          <path d="M36 51 l8 11 h-16Z" fill="#04120a"/>
+          <text x="36" y="76" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="9" fill="#04120a" text-anchor="middle">ALTA</text>
+        </g>
+        <g>
+          <circle cx="164" cy="60" r="19" fill="#c8202e"/>
+          <path d="M164 69 l8 -11 h-16Z" fill="#fff"/>
+          <text x="164" y="76" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="9" fill="#fff" text-anchor="middle">BAJA</text>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="row1"><div class="gn">Alta o Baja</div><span class="tag nuevo">Nuevo</span></div>
+        <div class="gd">Adivina la carta, multiplica y retírate.</div>
+        <div class="foot2"><div class="price">Desde <b>$10</b></div><span class="go">Jugar</span></div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="lvl reveal" id="lvcard" style="display:none">
+    <div class="badge"><div class="n" id="lv-n">1</div><div class="t">Nivel</div></div>
+    <div class="info">
+      <div class="rank" id="lv-rank">Novato</div>
+      <div class="next">Te faltan <b id="lv-left">100 XP</b> para <b id="lv-next">Aprendiz</b></div>
+      <div class="bar"><i id="lv-bar" style="width:0%"></i></div>
+    </div>
+  </div>
+
+  <div id="zero" style="display:none;align-items:center;gap:13px;background:rgba(232,180,74,.08);
+    border:1.5px solid #6b5320;border-radius:14px;padding:15px 17px;margin-top:12px">
+    <div style="flex:1">
+      <div style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;color:var(--gold-lt);letter-spacing:.03em">Tu balance está en cero</div>
+      <div style="color:var(--muted);font-size:12px;font-weight:300;margin-top:5px;line-height:1.6">Deposita para tomar asiento en las mesas. Desde RD$200 recibes balance extra.</div>
+    </div>
+    <a href="menibets-recargar.html" style="background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:var(--bg);border-radius:2px;padding:12px 20px;
+      font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap">Depositar</a>
+  </div>
+
+  <a class="reveal" href="menibets-salas.html" style="display:flex;align-items:center;gap:16px;
+    background:linear-gradient(155deg,rgba(217,179,112,.10),transparent 55%),var(--panel);
+    border:1px solid var(--line2);border-radius:4px;padding:20px;margin-top:16px">
+    <div style="flex:1">
+      <div style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:24px;letter-spacing:.03em;color:var(--gold-lt)">Salón privado</div>
+      <div style="color:var(--muted);font-size:12px;font-weight:300;margin-top:6px;line-height:1.6">Reserva una mesa solo para ti y tus invitados</div>
+    </div>
+    <div style="border:1px solid var(--gold-dk);color:var(--gold-lt);border-radius:2px;padding:11px 18px;
+      font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap">Reservar</div>
+  </a>
+
+
+  <!-- CÓMO COBRAS -->
+  <div class="pay reveal">
+    <h3>Cómo cobras tu dinero</h3>
+    <p>Pides tu retiro desde el juego y te pagamos en menos de 24 horas por donde tú elijas.</p>
+    <div class="ways">
+      <div class="way">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round">
+          <path d="M3 10h18M5 10V8l7-4 7 4v2M6 10v8M10 10v8M14 10v8M18 10v8M3 20h18"/></svg>
+        <div><div class="wn">Transferencia</div><div class="ws">Banreservas · Popular · BHD</div></div>
+      </div>
+      <div class="way">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round">
+          <rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>
+        <div><div class="wn">Caribe Express</div><div class="ws">Efectivo en sucursal</div></div>
+      </div>
+      <div class="way">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>
+        <div><div class="wn">Western Union</div><div class="ws">Desde el extranjero</div></div>
+      </div>
+      <div class="way">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round">
+          <path d="M21 11.5a8.4 8.4 0 01-12.3 7.4L3 20.5l1.7-5.5A8.4 8.4 0 1121 11.5z"/></svg>
+        <div><div class="wn">WhatsApp</div><div class="ws">Coordina con un agente</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGLAS -->
+  <div class="sec"><h2>Reglas de los juegos</h2><span class="hint">Toca para abrir</span></div>
+  <div class="rules reveal">
+    <details>
+      <summary>CashBattle · Batalla de eliminación</summary>
+      <div class="rc">
+        <p><b>Cómo se juega:</b> cinco jugadores entran a una arena en 3D. Tienes una sola vida — no hay revivir.</p>
+        <p><b>Cómo se cobra:</b> cada eliminación vale dinero según la mesa, pero <b>solo cobra el último en pie</b>. Si te matan, pierdes tu entrada y todas las bajas que llevabas acumuladas.</p>
+        <p><b>Mesas:</b> Bronce 50 $(25 por baja) · Plata 100 (50) · Oro 250 (125) · VIP 500 (250) · El Patrón 1,000 (500).</p>
+        <p><b>Protección:</b> 5 segundos de inmunidad al aparecer. Quedarte escondido en tu zona de salida más de 15 segundos te elimina por campeo.</p>
+        <p><b>Jugadores reales:</b> una partida de dinero solo arranca con al menos 3 personas reales. Si no se completa la sala, tu entrada se devuelve completa.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dominó · Dominicano en pareja</summary>
+      <div class="rc">
+        <p><b>Cómo se juega:</b> doble seis (28 fichas), 7 fichas por jugador. Juegas <b>en pareja</b> con el jugador de enfrente. Sale quien tenga el doble seis.</p>
+        <p><b>Turnos:</b> pegas tu ficha por cualquiera de las dos puntas de la mesa. Si no tienes ficha que pegue, pasas.</p>
+        <p><b>Cómo se gana la mano:</b> el primero que se queda sin fichas <b>domina</b> y su pareja suma todos los puntos que quedaron en las manos rivales.</p>
+        <p><b>Tranque:</b> si nadie puede jugar, gana la pareja que tenga menos puntos en la mano.</p>
+        <p><b>La partida:</b> se juega a <b>100 puntos</b>. La pareja que llegue primero gana el pozo.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Bingo · Cartón cantado</summary>
+      <div class="rc">
+        <p><b>Cómo se juega:</b> compras tu cartón de 5×5 con el centro libre. Las bolas salen cada 2 segundos.</p>
+        <p><b>Marcado automático:</b> tu cartón se marca solo — no tienes que hacer nada.</p>
+        <p><b>Cómo se gana:</b> completa una <b>línea, columna o diagonal</b> y presiona el botón ¡BINGO! El primero que lo presione se lleva el pozo, así que mantente atento.</p>
+        <p><b>Salas:</b> Bronce 20 $· Plata 50 · Oro 100 · El Patrón 250.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Parchís · Clásico de 4 fichas</summary>
+      <div class="rc">
+        <p><b>Cómo se juega:</b> cuatro jugadores, cuatro fichas cada uno. Tiras el dado y mueves.</p>
+        <p><b>Salir:</b> necesitas sacar un <b>6</b> para liberar una ficha de tu casa.</p>
+        <p><b>Comer:</b> si caes en una casilla ocupada por un rival y no es casilla segura (★), lo mandas de vuelta a su casa y repites turno.</p>
+        <p><b>Repetir turno:</b> al sacar 6, al comer una ficha, o al meter una ficha en la meta.</p>
+        <p><b>Tres 6 seguidos:</b> pierdes el turno.</p>
+        <p><b>Cómo se gana:</b> lleva tus <b>4 fichas a la META</b> antes que nadie. Necesitas el número exacto para entrar.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Keno · Escoge tus números</summary>
+      <div class="rc">
+        <p><b>Cómo se juega:</b> escoges de <b>1 a 10 números</b> del 1 al 80 y eliges cuánto apostar. Salen 20 bolas.</p>
+        <p><b>Cómo se gana:</b> mientras más números aciertes, más multiplica tu apuesta. La tabla de pagos cambia según cuántos números escogiste — está siempre visible en pantalla antes de jugar.</p>
+        <p><b>Ejemplo:</b> si escoges 5 números y aciertas los 5, tu apuesta multiplica por 700.</p>
+        <p><b>Botón Suerte:</b> escoge números al azar por ti.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Tragamonedas · 5 rodillos</summary>
+      <div class="rc">
+        <p><b>Cómo se juega:</b> eliges tu apuesta y giras. Se juegan siempre las <b>9 líneas</b>, así que tu apuesta total es 9 veces la apuesta por línea.</p>
+        <p><b>Cómo se gana:</b> necesitas símbolos iguales seguidos empezando por el <b>rodillo de la izquierda</b>. Con 2 iguales ya pagan la cereza, el limón, la corona y el comodín; los demás pagan desde 3.</p>
+        <p><b>El comodín ⭐</b> sustituye cualquier símbolo y además tiene el pago más alto: <b>1,710 veces</b> tu apuesta por línea si sacas cinco.</p>
+        <p><b>Auto:</b> puedes dejar 10 o 25 giros corriendo solos y detenerlos cuando quieras.</p>
+        <p>Cada giro es independiente y aleatorio. La tabla de pagos está siempre visible y se ajusta a tu apuesta.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Ruleta · Europea de un cero</summary>
+      <div class="rc">
+        <p><b>La rueda:</b> 37 casillas, del 0 al 36. Un solo cero (la versión que mejor paga al jugador).</p>
+        <p><b>Apuestas de adentro:</b> a un número <b>pleno</b> paga 35 a 1.</p>
+        <p><b>Apuestas de afuera:</b> docenas y columnas pagan 2 a 1. Rojo/Negro, Par/Impar y 1-18/19-36 pagan 1 a 1.</p>
+        <p><b>El cero:</b> cuando sale el 0, pierden todas las apuestas de afuera. Ahí está la ventaja de la casa: <b>2.70%</b>.</p>
+        <p>Puedes poner varias apuestas a la vez antes de girar.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Blackjack · Llega a 21</summary>
+      <div class="rc">
+        <p><b>Objetivo:</b> acercarte a 21 sin pasarte. Las figuras valen 10 y el as vale 11 o 1, lo que te convenga.</p>
+        <p><b>Blackjack</b> (as + figura en las dos primeras cartas) paga <b>3 a 2</b>. Cualquier otra victoria paga 1 a 1.</p>
+        <p><b>La casa</b> pide carta hasta 16 y se planta obligatoriamente en 17 o más.</p>
+        <p><b>Doblar:</b> duplicas tu apuesta y recibes una sola carta más.</p>
+        <p><b>Empate:</b> te devolvemos tu apuesta completa.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Alta o Baja · Multiplica tu racha</summary>
+      <div class="rc">
+        <p><b>Cómo se juega:</b> sale una carta y adivinas si la siguiente será más alta o más baja.</p>
+        <p><b>Multiplicador justo:</b> depende de la probabilidad real. Si la carta es un 2, adivinar "más alta" es casi seguro y paga poco. Si es un 8, ambas opciones pagan más.</p>
+        <p><b>La racha:</b> cada acierto multiplica lo acumulado. Puedes <b>retirarte cuando quieras</b> y cobrar.</p>
+        <p><b>Si fallas</b> pierdes toda la racha. Carta igual cuenta como fallo.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Depósitos, retiros y cuenta</summary>
+      <div class="rc">
+        <p><b>Una cuenta para todo:</b> con un solo usuario juegas los cinco juegos y compartes el mismo saldo.</p>
+        <p><b>Saldo inicial:</b> tu cuenta empieza en <b>$0</b>. Sube recargando o ganando partidas.</p>
+        <p><b>Recargas:</b> mínimo RD$100, máximo RD$25,000 por operación. Desde RD$200 recibes balance extra por volumen.</p>
+        <p><b>Retiros:</b> disponibles después de jugar al menos <b>1 partida</b>. El retiro saca tu balance completo y se paga en un máximo de 24 horas.</p>
+        <p><b>Tu perfil:</b> en el botón 👤 ves tu nivel, tus recompensas, cuánto has depositado, cuánto has ganado y tus números por juego.</p>
+        <p><b>Cuentas duplicadas:</b> una cuenta por persona. Las cuentas duplicadas o con datos falsos se bloquean y pierden el balance.</p>
+      </div>
+    </details>
+  </div>
+
+  <!-- CONFIANZA -->
+  <div class="sec"><h2>Seguridad y confianza</h2><span class="hint">Nuestro compromiso</span></div>
+  <div class="trustgrid reveal">
+    <div class="tcard">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.9" stroke-linecap="round">
+        <rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+      <div class="tn">Pagos cifrados</div>
+      <div class="td">Las tarjetas se procesan por Stripe. MENIBETS nunca guarda tu número de tarjeta.</div>
+    </div>
+    <div class="tcard">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.9" stroke-linecap="round">
+        <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <div class="tn">Solo jugadores reales</div>
+      <div class="td">Las partidas de dinero se juegan entre personas. Si no se completa la sala, se devuelve tu entrada.</div>
+    </div>
+    <div class="tcard">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.9" stroke-linecap="round">
+        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      <div class="tn">Cuentas separadas</div>
+      <div class="td">El balance de los jugadores se mantiene aparte de los fondos operativos del negocio.</div>
+    </div>
+    <div class="tcard">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.9" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <div class="tn">Retiros en 24h</div>
+      <div class="td">Cada retiro queda registrado con su comprobante. Puedes pedir tu historial cuando quieras.</div>
+    </div>
+  </div>
+
+  <div class="resp reveal">
+    <div class="rt">Juego responsable</div>
+    <p>Los juegos de MENIBETS son de apuesta: <b>puedes perder el dinero que juegas</b>. Nunca juegues dinero que necesitas para tus gastos, no juegues para recuperar pérdidas, y toma descansos.</p>
+    <p>Si sientes que el juego se te está saliendo de control, escríbenos y bloqueamos tu cuenta de forma temporal o permanente, sin preguntas.</p>
+    <div class="lic">
+      <div class="lt">Información legal</div>
+      <div class="ld">
+        Operado por <b>MENIBETS LLC</b><br>
+        Licencia de juego: <b>en trámite vía onlinegambling.legal</b><br>
+        Soporte y verificación: <b>+1 929-526-6025</b>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>MENIBETS</b> · República Dominicana<br>
+    Soporte WhatsApp: <b>+1 929-526-6025</b><br>
+    Juega con responsabilidad.
+    <div class="age">SOLO MAYORES DE 18 AÑOS</div>
+  </div>
+</div>
+
+<!-- MODAL CUENTA -->
+<div class="modal" id="auth">
+  <div class="sheet">
+    <div class="atabs">
+      <button class="atab on" id="t-crear">Crear cuenta</button>
+      <button class="atab" id="t-entrar">Entrar</button>
+    </div>
+    <h3 id="auth-title">Crear cuenta</h3>
+    <p>Una sola cuenta para los cinco juegos, con un mismo saldo.</p>
+    <div class="afield"><label>Nombre de usuario</label><input id="a-user" placeholder="Ej: ElTiguere809" autocomplete="username"></div>
+    <div class="afield"><label>Contraseña</label><input id="a-pass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password"></div>
+    <label class="acheck" id="auth-note"><input type="checkbox" id="a-age"><span>Confirmo que tengo <b>18 años o más</b> y acepto las reglas del sitio.</span></label>
+    <div class="aerr" id="a-err" style="display:none"></div>
+    <button class="ago" id="auth-go">Crear mi cuenta</button>
+    <button class="close" id="auth-close">Cancelar</button>
+  </div>
+</div>
+
+<!-- CHAT SOPORTE -->
+<button class="cfab" id="cfab" aria-label="Soporte">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#04120a" stroke-width="2.1" stroke-linecap="round">
+    <path d="M21 11.5a8.4 8.4 0 01-12.3 7.4L3 20.5l1.7-5.5A8.4 8.4 0 1121 11.5z"/></svg>
+</button>
+<div class="chat" id="chat">
+  <div class="chead">
+    <div>
+      <div class="ct">Soporte MENIBETS</div>
+      <div class="cs"><span class="dotg"></span>Asistente en línea</div>
+    </div>
+    <button id="cclose" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="cbody" id="cbody"></div>
+  <div class="cquicks">
+    <button class="cquick">Cómo recargo</button>
+    <button class="cquick">Cómo retiro</button>
+    <button class="cquick">Reglas del dominó</button>
+  </div>
+  <div class="cinput">
+    <input id="cin" placeholder="Escribe tu pregunta…" autocomplete="off">
+    <button id="csend" aria-label="Enviar">➤</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const fmt=n=>Math.round(n).toLocaleString('es-DO');
+  const K={u:'meni_user',b:'meni_bal',x:'meni_xp'};
+  function get(k,d){ try{const v=localStorage.getItem(k); return v===null?d:v;}catch(e){return d;} }
+  function set(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
+  function del(k){ try{localStorage.removeItem(k);}catch(e){} }
+
+  const RANKS=[
+    {lv:1,xp:0,name:'Novato'},{lv:2,xp:100,name:'Aprendiz'},{lv:3,xp:300,name:'Jugador'},
+    {lv:4,xp:700,name:'Veterano'},{lv:5,xp:1400,name:'Tiguere'},{lv:6,xp:2500,name:'Maestro'},
+    {lv:7,xp:4200,name:'Leyenda'},{lv:8,xp:7000,name:'El Patrón'}
+  ];
+
+  function render(){
+    const user=get(K.u,''), bal=parseFloat(get(K.b,'0'))||0, xp=parseFloat(get(K.x,'0'))||0;
+    if(user){
+      $('guest').style.display='none';
+      $('member').style.display='flex';
+      $('lvcard').style.display='flex';
+      $('uname').textContent=user;
+      $('bal').textContent='$'+fmt(bal);
+      let cur=RANKS[0],nxt=RANKS[1];
+      for(let i=0;i<RANKS.length;i++){ if(xp>=RANKS[i].xp){ cur=RANKS[i]; nxt=RANKS[i+1]||null; } }
+      $('lv-n').textContent=cur.lv; $('lv-rank').textContent=cur.name;
+      if(nxt){ const span=nxt.xp-cur.xp,got=xp-cur.xp;
+        $('lv-left').textContent=fmt(nxt.xp-xp)+' XP'; $('lv-next').textContent=nxt.name;
+        $('lv-bar').style.width=Math.max(3,Math.min(100,got/span*100))+'%';
+      } else { $('lv-left').textContent='—'; $('lv-next').textContent='nivel máximo'; $('lv-bar').style.width='100%'; }
+      $('zero').style.display = bal<=0 ? 'flex' : 'none';
+    } else {
+      $('guest').style.display='flex';
+      $('member').style.display='none';
+      $('lvcard').style.display='none';
+      $('zero').style.display='none';
+    }
+  }
+
+  function openAuth(mode){ $('auth').classList.add('on'); setTab(mode||'crear'); }
+  function setTab(m){
+    $('t-crear').classList.toggle('on',m==='crear');
+    $('t-entrar').classList.toggle('on',m==='entrar');
+    $('auth-title').textContent=m==='crear'?'Crear cuenta':'Entrar';
+    $('auth-go').textContent=m==='crear'?'Crear mi cuenta':'Entrar';
+    $('auth-note').style.display=m==='crear'?'flex':'none';
+    $('auth').dataset.mode=m;
+  }
+  $('t-crear').onclick=()=>setTab('crear');
+  $('t-entrar').onclick=()=>setTab('entrar');
+  $('btn-crear').onclick=()=>openAuth('crear');
+  $('btn-entrar').onclick=()=>openAuth('entrar');
+  $('auth-close').onclick=()=>$('auth').classList.remove('on');
+  $('auth').onclick=e=>{ if(e.target===$('auth')) $('auth').classList.remove('on'); };
+
+  $('auth-go').onclick=()=>{
+    const u=$('a-user').value.trim(), p=$('a-pass').value, err=$('a-err');
+    if(!/^[A-Za-z0-9_.-]{3,14}$/.test(u)){ err.textContent='Usuario: 3 a 14 letras o números, sin espacios'; err.style.display='block'; return; }
+    if(p.length<6){ err.textContent='La contraseña debe tener al menos 6 caracteres'; err.style.display='block'; return; }
+    if($('auth').dataset.mode==='crear'){
+      if(!$('a-age').checked){ err.textContent='Debes confirmar que tienes 18 años o más'; err.style.display='block'; return; }
+      set(K.u,u); set(K.b,'0'); set(K.x,'0');
+    } else {
+      set(K.u,u);
+      if(get(K.b,null)===null) set(K.b,'0');
+      if(get(K.x,null)===null) set(K.x,'0');
+    }
+    err.style.display='none'; $('auth').classList.remove('on'); render();
+  };
+  $('btn-salir').onclick=()=>{ if(confirm('¿Cerrar sesión?')){ del(K.u); render(); } };
+
+  document.querySelectorAll('.game[href]').forEach(a=>{
+    a.addEventListener('click',e=>{ if(!get(K.u,'')){ e.preventDefault(); openAuth('crear'); } });
+  });
+
+
+
+
+  // aparecer al hacer scroll
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // contador que sube solito en las estadisticas
+  document.querySelectorAll('.stat .v').forEach(el=>{
+    const txt=el.textContent.trim();
+    const n=parseInt(txt,10);
+    if(isNaN(n)) return;
+    let c=0; const paso=Math.max(1,Math.ceil(n/24));
+    const iv=setInterval(()=>{ c+=paso; if(c>=n){ c=n; clearInterval(iv); }
+      el.textContent=txt.replace(String(n),String(c)); },40);
+  });
+
+  if(location.search.indexOf('crear=1')>=0) openAuth('crear');
+  render();
+
+  /* ---------------- CHAT DE SOPORTE ---------------- */
+  const FAQ=[
+    {k:['deposit','recarg','pagar','tarjeta','stripe','como pago','recargo'],
+     a:'Para recargar: toca el botón <b>+</b> arriba o entra a <b>Recargar</b>. Eliges un monto o escribes el tuyo (mínimo RD$100). Pagas con tarjeta de forma segura. Desde RD$200 recibes balance extra.'},
+    {k:['retir','cobrar','sacar','transferencia','caribe','western','como cobro'],
+     a:'Para retirar necesitas haber jugado al menos <b>1 partida</b>. En el cajero del juego tocas Retirar y eliges: transferencia bancaria, Caribe Express, Western Union o WhatsApp. Se paga en menos de <b>24 horas</b>.'},
+    {k:['cuanto tarda','demora','cuando llega','tiempo'],
+     a:'Los retiros se procesan en un máximo de <b>24 horas</b>. Las recargas entran apenas se confirma el pago.'},
+    {k:['bingo','carton','cartón'],
+     a:'<b>Bingo:</b> compras tu cartón y las bolas salen cada 2 segundos. Tu cartón se marca solo. Cuando completes línea, columna o diagonal, presiona <b>¡BINGO!</b> antes que los demás.'},
+    {k:['domino','dominó','ficha'],
+     a:'<b>Dominó:</b> dominicano en pareja con el de enfrente. Sale quien tenga el doble seis. Pegas por las dos puntas. Se juega a 100 puntos. Si se tranca, gana la pareja con menos puntos.'},
+    {k:['parchis','parchís','dado'],
+     a:'<b>Parchís:</b> 4 fichas cada uno. Saca <b>6</b> para liberar ficha. Si caes sobre un rival fuera de casilla segura te lo comes y repites turno. Gana quien lleve sus 4 fichas a la META.'},
+    {k:['keno','numero','número','sorteo'],
+     a:'<b>Keno:</b> escoges de 1 a 10 números del 1 al 80. Salen 20 bolas. Mientras más aciertes, más multiplica tu apuesta. La tabla de pagos está siempre visible antes de jugar.'},
+    {k:['cashbattle','shooter','tiro','disparar','batalla'],
+     a:'<b>CashBattle:</b> batalla de eliminación en 3D. Cinco jugadores, una vida. Cada baja vale dinero pero <b>solo cobra el último en pie</b>. Si te matan pierdes la entrada y las bajas.'},
+    {k:['bot','robot','real','trampa','falso','amañ'],
+     a:'Las partidas de dinero se juegan <b>únicamente entre personas reales</b>. Si no hay suficientes jugadores, tu entrada se devuelve completa.'},
+    {k:['edad','menor','18'],
+     a:'MENIBETS es solo para <b>mayores de 18 años</b>. Al crear tu cuenta confirmas tu edad.'},
+    {k:['saldo','balance','cuanto tengo'],
+     a:'Tu balance aparece arriba a la derecha. Empieza en <b>$0</b> y sube cuando recargas o ganas partidas.'},
+    {k:['cuenta','registr','crear','usuario','contrase'],
+     a:'Con una sola cuenta juegas los cinco juegos y compartes el mismo saldo. Toca <b>Crear cuenta</b> arriba.'},
+    {k:['perd','pierdo','no gano','adicto','control','problema'],
+     a:'Estos son juegos de apuesta: <b>puedes perder lo que juegas</b>. Juega solo lo que puedas permitirte perder y toma descansos. Si sientes que se te está saliendo de control, escríbenos y bloqueamos tu cuenta sin preguntas.'},
+    {k:['humano','agente','persona','whatsapp','hablar con alguien'],
+     a:'Claro. Escríbenos por WhatsApp al número del pie de página y un agente te atiende.'}
+  ];
+  function bot(q){
+    const t=q.toLowerCase();
+    for(const f of FAQ) if(f.k.some(k=>t.includes(k))) return f.a;
+    if(/hola|buenas|saludos|klk/.test(t)) return '¡Hola! Soy el asistente de MENIBETS. Puedo ayudarte con recargas, retiros, reglas o tu cuenta. ¿Qué necesitas?';
+    if(/gracias|ok|listo/.test(t)) return '¡A la orden! Si necesitas algo más, aquí estoy.';
+    return 'No estoy seguro de eso. Puedo ayudarte con <b>recargas</b>, <b>retiros</b>, <b>reglas</b> de los juegos o tu <b>cuenta</b>. También puedes pedir hablar con un agente.';
+  }
+  function addMsg(txt,who){
+    const d=document.createElement('div'); d.className='cmsg '+who; d.innerHTML=txt;
+    $('cbody').appendChild(d); $('cbody').scrollTop=$('cbody').scrollHeight;
+  }
+  function send(){
+    const v=$('cin').value.trim(); if(!v) return;
+    addMsg(v,'me'); $('cin').value='';
+    const t=document.createElement('div'); t.className='cmsg bot'; t.innerHTML='<i>escribiendo…</i>';
+    $('cbody').appendChild(t); $('cbody').scrollTop=$('cbody').scrollHeight;
+    setTimeout(()=>{ t.remove(); addMsg(bot(v),'bot'); },550);
+  }
+  $('cfab').onclick=()=>{
+    $('chat').classList.toggle('on');
+    if($('chat').classList.contains('on') && !$('cbody').dataset.init){
+      $('cbody').dataset.init='1';
+      addMsg('¡Hola! Soy el asistente de MENIBETS. Pregúntame sobre <b>recargas</b>, <b>retiros</b>, las <b>reglas</b> de cualquier juego o tu <b>cuenta</b>.','bot');
+    }
+  };
+  $('cclose').onclick=()=>$('chat').classList.remove('on');
+  $('csend').onclick=send;
+  $('cin').addEventListener('keydown',e=>{ if(e.key==='Enter') send(); });
+  document.querySelectorAll('.cquick').forEach(b=>{ b.onclick=()=>{ $('cin').value=b.textContent; send(); }; });
+})();
+</script>
+
+<!-- ================= MENÚ LATERAL ================= -->
+<button class="burger" id="burger" aria-label="Menú">
+  <span></span><span></span><span></span>
+</button>
+<div class="drawer-bg" id="drawer-bg"></div>
+<nav class="drawer" id="drawer">
+  <div class="dhead">
+    <div class="dav" id="d-av">🎮</div>
+    <div class="dinfo">
+      <div class="dn" id="d-name">Invitado</div>
+      <div class="dr" id="d-rank">Crea tu cuenta</div>
+    </div>
+    <button class="dx" id="d-close" aria-label="Cerrar">✕</button>
+  </div>
+
+  <div class="dbal">
+    <div>
+      <div class="dbk">Tu balance</div>
+      <div class="dbv" id="d-bal">$0</div>
+    </div>
+    <a class="dbtn" href="menibets-recargar.html">Depositar</a>
+  </div>
+
+  <div class="dsec">Mi cuenta</div>
+  <a class="ditem" href="menibets-perfil.html"><span class="di">◈</span><span class="dt">Mi perfil y estadísticas</span><span class="da">›</span></a>
+  <a class="ditem" href="menibets-recargar.html"><span class="di">＋</span><span class="dt">Depositar fondos</span><span class="da">›</span></a>
+  <a class="ditem" href="menibets-retirar.html"><span class="di">↑</span><span class="dt">Retirar mi dinero</span><span class="da">›</span></a>
+  <button class="ditem" id="d-chat"><span class="di">✉</span><span class="dt">Soporte</span><span class="da">›</span></button>
+
+  <div class="dsec">Los juegos</div>
+  <div class="dgames">
+    <a href="menibets-slots.html"><span>🎰</span>Tragamonedas</a>
+    <a href="menibets-ruleta.html"><span>◉</span>Ruleta</a>
+    <a href="menibets-blackjack.html"><span>♠</span>Blackjack</a>
+    <a href="cashbingo.html"><span>🎱</span>Bingo</a>
+    <a href="menibets-domino.html"><span>🁣</span>Dominó</a>
+    <a href="menibets-parchis.html"><span>🎲</span>Parchís</a>
+    <a href="menibets-keno.html"><span>🔢</span>Keno</a>
+    <a href="menibets-altabaja.html"><span>↕</span>Alta o Baja</a>
+    <a href="cashbattle.html"><span>🎯</span>CashBattle</a>
+    <a href="menibets-salas.html"><span>👥</span>Con amigos</a>
+  </div>
+
+  <div class="dsec">Modo prueba</div>
+  <a class="ditem demo" href="index.html?demo=1"><span class="di">▷</span>
+    <span class="dt">Probar gratis<i>Juega sin apostar dinero</i></span><span class="da">›</span></a>
+
+  <div class="dfoot">
+    <a href="index.html#reglas">Reglas</a> · <a href="https://wa.me/19295266025" target="_blank">WhatsApp</a>
+    <div class="dage">Solo mayores de 18 años</div>
+    <button class="dout" id="d-salir">Cerrar sesión</button>
+  </div>
+</nav>
+
+<script>/* ---- menú lateral ---- */
+(function(){
+  const $=id=>document.getElementById(id);
+  const K={u:'meni_user',b:'meni_bal',x:'meni_xp',av:'meni_av'};
+  const g=(k,d)=>{ try{const v=localStorage.getItem(k); return v===null?d:v;}catch(e){return d;} };
+  const RANKS=[[0,'Novato'],[100,'Aprendiz'],[300,'Jugador'],[700,'Veterano'],
+               [1400,'Tiguere'],[2500,'Maestro'],[4200,'Leyenda'],[7000,'El Patrón']];
+  function pintar(){
+    const u=g(K.u,''), b=parseFloat(g(K.b,'0'))||0, xp=parseFloat(g(K.x,'0'))||0;
+    let rank='Crea tu cuenta';
+    if(u){ rank=RANKS[0][1]; for(const [x,n] of RANKS) if(xp>=x) rank=n; }
+    const set=(id,v)=>{ const e=$(id); if(e) e.textContent=v; };
+    set('d-name', u||'Invitado');
+    set('d-rank', rank);
+    set('d-av', g(K.av,'🎮'));
+    set('d-bal', '$'+Math.round(b).toLocaleString('es-DO'));
+    const out=$('d-salir'); if(out) out.style.display=u?'block':'none';
+  }
+  function abrir(v){
+    $('drawer').classList.toggle('on',v);
+    $('drawer-bg').classList.toggle('on',v);
+    $('burger').classList.toggle('on',v);
+    document.body.style.overflow=v?'hidden':'';
+    if(v) pintar();
+  }
+  $('burger').onclick=()=>abrir(!$('drawer').classList.contains('on'));
+  $('d-close').onclick=()=>abrir(false);
+  $('drawer-bg').onclick=()=>abrir(false);
+  const s=$('d-salir');
+  if(s) s.onclick=()=>{ if(confirm('¿Cerrar sesión?')){ try{localStorage.removeItem(K.u);}catch(e){} location.href='index.html'; } };
+  const c=$('d-chat');
+  if(c) c.onclick=()=>{
+    abrir(false);
+    const fab=document.getElementById('cfab');
+    if(fab){ setTimeout(()=>fab.click(),320); }
+    else location.href='index.html#soporte';
+  };
+  pintar();
+})();
+</script>
+</body>
+</html>
